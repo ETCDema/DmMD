@@ -1,0 +1,93 @@
+﻿/************************************************
+ * DmMarkdown 1.0 - Работа с markdown разметкой *
+ * Редактор DOM                                 *
+ ************************************************/
+(function (global, factory)
+{
+	typeof exports === 'object' && typeof module !== 'undefined' ? module.exports = factory()
+	: typeof define === 'function' && define.amd				 ? define(factory)
+	: (global = typeof globalThis !== 'undefined'				 ? globalThis 
+	: global || self, (global.DmMD || (global.DmMD = {})).editorCmd = factory());
+})(this, function ()
+{
+	'use strict';
+
+	/**
+	 * Команда изменения блока: H1..3, P
+	 */
+	class BlockTypeCmd
+	{
+		#tag;
+
+		constructor(id, text, tag)
+		{
+			this.id				= id;
+			this.text			= text;
+			this.#tag			= tag;
+			this.block			= true;
+			if (tag[0]==='H') this.hotKey = 'Ctrl+Digit'+tag[1];
+		}
+
+		tryExec(ctx)
+		{
+			const block			= ctx.block;
+			if (!block) return false;
+			if (block.tagName===this.#tag)
+				return this.#tag==='P' ? false : document.execCommand('formatBlock', false, 'P');
+			else
+				return document.execCommand('formatBlock', false, this.#tag);
+		}
+	}
+
+	/**
+	 * Команда изменения текста: B/I/U/MARK etc
+	 */
+	class TextCmd
+	{
+		#tag;
+
+		constructor(id, text, tag)
+		{
+			this.id				= id;
+			this.text			= text;
+			this.#tag			= tag;
+			this.inline			= true;
+		}
+
+		tryExec(ctx)
+		{
+			if (ctx.isCollapsed) return;
+			ctx.withSelection((sel) =>
+			{
+				console.log(sel);
+			});
+		}
+	}
+
+	return {
+		BlockTypeCmd: BlockTypeCmd,
+		TextCmd: TextCmd,
+
+		addBuiltinBlocks: (editor) =>
+		{
+			editor.addCommands(
+				new BlockTypeCmd('set-h1', 'Заголовок 1', 'H1'),
+				new BlockTypeCmd('set-h2', 'Заголовок 2', 'H2'),
+				new BlockTypeCmd('set-h3', 'Заголовок 3', 'H3'),
+				new BlockTypeCmd('set-p',  '¶ Абзац',     'P' )
+			);
+
+			// this.#context.addCommand(new TextCmd('toggle-b', 'B', 'B'));
+			// this.#context.addCommand(new TextCmd('toggle-i', 'I', 'I'));
+
+		},
+
+		addBuiltinInline: (editor) =>
+		{
+			editor.addCommands(
+				new TextCmd('toggle-b', 'B', 'B'),
+				new TextCmd('toggle-i', 'I', 'I'),
+			);
+		},
+	};
+});

@@ -45,7 +45,7 @@ article p.active, article h1.active, article h2.active, article h3.active
 .block-tools .button
 {
     width: 2em;
-    padding: .4em;
+    padding: 4px;
     text-align: right;
 	font-weight: bold;
 	color: #f7630c;

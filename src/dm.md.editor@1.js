@@ -7,73 +7,37 @@
 	typeof exports === 'object' && typeof module !== 'undefined' ? module.exports = factory()
 	: typeof define === 'function' && define.amd				 ? define(factory)
 	: (global = typeof globalThis !== 'undefined'				 ? globalThis 
-	: global || self, (global.DmMD || (global.DmMD = {})).parser = factory());
+	: global || self, (global.DmMD || (global.DmMD = {})).editor = factory());
 })(this, function ()
 {
 	'use strict';
 
-	class BlockTypeCmd
-	{
-		#tag;
-
-		constructor(id, text, tag)
-		{
-			this.id				= id;
-			this.text			= text;
-			this.#tag			= tag;
-			this.block			= true;
-			if (tag[0]==='H') this.hotKey = 'Ctrl+Digit'+tag[1];
-		}
-
-		tryExec(ctx)
-		{
-			const block			= ctx.block;
-			if (!block) return false;
-			if (block.tagName===this.#tag)
-				return this.#tag==='P' ? false : document.execCommand('formatBlock', false, 'P');
-			else
-				return document.execCommand('formatBlock', false, this.#tag);
-		}
-	}
-
-	class TextCmd
-	{
-		#tag;
-
-		constructor(id, text, tag)
-		{
-			this.id				= id;
-			this.text			= text;
-			this.#tag			= tag;
-			this.inline			= true;
-		}
-
-		tryExec(ctx)
-		{
-			if (ctx.isCollapsed) return;
-			console.log(ctx.getSelection());
-		}
-	}
-
+	/**
+	 * Команда вставки нового блока
+	 */
 	class NewLine
 	{
-		id						= 'new-line';
+		id						= 'new-block';
 		hotKey					= 'Enter';
 
 		tryExec(ctx, ev)
 		{
 			if (ev) _stop(ev);
 			const block			= ctx.block;
+			// Работаем только если у нас нет выделения для исключения сноса контента
 			if (block && ctx.isCollapsed) ctx.withSelection((sel) =>
 			{
 				if (ctx.isEmpty(block, true))
 				{
+					// Пустые блоки не множим по мере возможности
 					//sel.createBlock('p', null, block);
 				} else if (sel.atStartOf(block))
 				{
+					// Вставляем блок перед текущим
 					sel.createBlock('p', null, block, true);
 				} else
 				{
+					// Разбиваем (при необходимости) и вставляем после
 					sel.selectBlock(block, 'toEnd');
 					sel.createBlock('p', sel.extractFragment(), block);
 					ctx.fixEmpty(block);
@@ -82,41 +46,128 @@
 		}
 	}
 
+	// Объединить с предыдущим
 	class MergeToPrev
 	{
 		id						= 'merge-to-prev';
-		hotKey					= 'Backspace';
+		hotKey					= '*+Backspace';
 
 		tryExec(ctx, ev)
 		{
-			const block			= ctx.block;
-			if (block && ctx.isCollapsed && ctx.withSelection((sel) =>
+			let cancel			= false;
+			let container;
+			// Обрабатываем все выделенные блоки
+			if (ctx.forEachBlock((sel, block, single) =>
 			{
-				if (!sel.atStartOf(block)) return false;
+				if (!container && !single) container = block.parentNode;
 
-				const prev		= sel.getPrevBlock(block);
-				if (prev)
+				cancel			= single
+								? this.#tryMerge(sel, block)		// У нас один блок - попробуем объединить
+								: this.#removeContent(sel, block);	// Несколько блоков - удалим контент
+			}) && ev && cancel)
+			{
+				_stop(ev);
+				if (container)
 				{
-					const end			= prev.lastChild;
-					const prevEmpty		= _isEmpty(prev, true);
-
-					sel.selectBlock(block);
-					const fragment 		= sel.extractFragment();
-					if (fragment) prev.appendChild(fragment);
-					block.remove();
-					if (end)
-					{
-						sel.select(end);
-						sel.ToEnd();
-						if (!prevEmpty && prev.firstChild===end && end.tagName==='BR') end.remove();
-					} else
-					{
-						sel.selectBlock(prev);
-						sel.ToStart();
-					}
+					ctx.fixEmpty(container);
+					ctx.trackCursor();					
 				}
+			}
+		}
+
+		#tryMerge(sel, block)
+		{
+			// Не в начале блока или что-то в блоке выделено - ничего не делаем
+			if (!sel.atStartOf(block, sel.start) || !sel.collapsed) return false;
+
+			// У нас в начале блока стоит курсор - нужно объединить с предыдущим блоком, если такой есть
+			const prev			= sel.getPrevBlock(block);
+			if (prev)
+			{
+				const end		= prev.lastChild;
+				const prevEmpty	= _isEmpty(prev, true);
+
+				sel.selectBlock(block);
+				const fragment 	= sel.extractFragment();
+				if (fragment) prev.appendChild(fragment);
+				block.remove();
+				if (end)
+				{
+					sel.select(end);
+					sel.ToEnd();
+					if (!prevEmpty && prev.firstChild===end && end.tagName==='BR') end.remove();
+				} else
+				{
+					sel.selectBlock(prev);
+					sel.ToStart();
+				}
+			}
+			return true;
+		}
+
+		#removeContent(sel, block)
+		{
+			if (sel.selectBlockPart(block, sel.start, sel.end)) 
+				block.remove();
+			else
+				sel.extractFragment();
+
+			return true;
+		}
+	}
+
+	// Объединить со следующим
+	class MergeNext
+	{
+		id						= 'merge-next';
+		hotKey					= '*+Delete';
+
+		tryExec(ctx, ev)
+		{
+			let cancel			= false;
+			let container;
+			// Обрабатываем все выделенные блоки
+			if (ctx.forEachBlock((sel, block, single) =>
+			{
+				if (!container && !single) container = block.parentNode;
+
+				cancel			= single
+								? this.#tryMerge(sel, block)		// У нас один блок - попробуем объединить
+								: this.#removeContent(sel, block);	// Несколько блоков - удалим контент
+			}) && ev && cancel)
+			{
+				_stop(ev);
+				if (container) ctx.fixEmpty(container);
+				ctx.trackCursor();
+			}
+		}
+
+		#tryMerge(sel, block)
+		{
+			if (sel.atEndOf(block, sel.end) && sel.collapsed)
+			{
+				// У нас в конце блока стоит курсор - нужно объединить со следующим блоком, если такой есть
+				const next		= sel.getNextBlock(block);
+				if (next)
+				{
+					// Если следующий не пуст - скопируем его содержимое
+					if (!_isEmpty(next, true)) block.append(...next.childNodes);
+					next.remove();
+				}
+				
 				return true;
-			}) && ev) _stop(ev);
+			}
+			return false;
+		}
+
+		#removeContent(sel, block)
+		{
+			if (sel.selectBlockPart(block, sel.start, sel.end)) 
+				block.remove();
+			else
+				sel.extractFragment();
+
+			return true;
 		}
 	}
 
@@ -124,17 +175,29 @@
 	{
 		#ctx;
 		#sel;
+		#start;
+		#end;
+		#collapsed;
+		
 		constructor(ctx, sel)
 		{
 			this.#ctx			= ctx;
 			this.#sel			= sel;
+			this.#start			= this.#getStart(sel);
+			this.#end			= this.#getEnd(sel);
+			this.#collapsed		= sel.isCollapsed;
 		}
 
-		atStartOf(block)
+		get collapsed()  		{ return this.#collapsed; }
+		get start() 			{ return this.#start; }
+		get end()   			{ return this.#end; }
+
+		atStartOf(block, pos)
 		{
-			const sel			= this.#sel;
-			if (sel.anchorOffset!==0) return false;
-			const waiting		= sel.anchorNode;
+			const start			= pos || this.#getStart(this.#sel);
+			const waiting		= start.n;
+			if (!waiting || start.o!==0) return false;
+			
 			let el				= block;
 			while(el)
 			{
@@ -144,11 +207,33 @@
 			return false;
 		}
 
+		atEndOf(block, pos)
+		{
+			const end			= pos || this.#getEnd(this.#sel);
+			const waiting		= end.n;
+			if (!waiting) return false;
+			
+			let el				= block;
+			while(el)
+			{
+				if (el===waiting) return end.o===(el.nodeType===3 ? el.nodeValue.length : _getNodesLength(el.childNodes));
+				el				= el.lastChild;
+			}
+			return false;
+		}
+
 		getPrevBlock(block)
 		{
 			let prev			= block.previousElementSibling;
 			while(prev && prev.role==='toolbar') prev = prev.previousElementSibling;
 			return prev;
+		}
+
+		getNextBlock(block)
+		{
+			let next			= block.nextElementSibling;
+			while(next && next.role==='toolbar') next = next.nextElementSibling;
+			return next;
 		}
 
 		select(el)
@@ -184,6 +269,20 @@
 			}
 		}
 
+		selectBlockPart(block, start, end)
+		{
+			const fromStart		= !block.contains(start.n) || this.atStartOf(block, start);
+			const toEnd			= !block.contains(end.n)   || this.atEndOf(block, end);
+			
+			const sel			= this.#sel;
+			sel.selectAllChildren(block);
+			if (fromStart && toEnd) return true;
+
+			if (fromStart) sel.setBaseAndExtent(sel.anchorNode, sel.anchorOffset, end.n, end.o);
+			if (toEnd)     sel.setBaseAndExtent(start.n, start.o, sel.focusNode, sel.focusOffset);
+			return false;
+		}
+
 		ToStart()
 		{
 			const sel			= this.#sel;
@@ -214,11 +313,25 @@
 			sel.collapseToStart();
 			return block;
 		}
+
+		#getStart(sel)
+		{
+			return sel.direction==='forward'
+				 ? { n: sel.anchorNode, o: sel.anchorOffset } 
+				 : { n: sel.focusNode,  o: sel.focusOffset  };
+		}
+
+		#getEnd(sel)
+		{
+			return sel.direction==='forward'
+				 ? { n: sel.focusNode,  o: sel.focusOffset  }
+				 : { n: sel.anchorNode, o: sel.anchorOffset };
+		}
 	}
 
 	class Context
 	{
-		#root;
+		#domRoot;
 		#block;
 		#blockTools;
 		#inlineTools;
@@ -226,23 +339,18 @@
 		#inside = false;
 		#commands = {};
 		#keys = {};
+		#usedKeys = {};
 		#getSelectionFx;
 
 		isEmpty = _isEmpty;
 
 		constructor(root, blockTools, inlineTools)
 		{
-			this.#root			= root;
 			this.#blockTools	= blockTools;
 			this.#inlineTools	= inlineTools;
 			this.#getSelectionFx= root.getSelection
 								? () => root.getSelection()
 								: () => document.getSelection();
-		}
-
-		get root()
-		{
-			return this.#root;
 		}
 
 		get isCollapsed()
@@ -255,15 +363,26 @@
 			return this.#inside ? this.#block : null;
 		}
 
+		setDOMRoot(domRoot)
+		{
+			this.#domRoot		= domRoot;
+			const sel			= this.#getSelectionFx();
+			sel.setPosition(domRoot.firstElementChild);
+		}
+
 		addCommand(cmd)
 		{
 			if (!cmd || !cmd.id) throw new Error('Context.addCommand('+cmd+') FAIL: cmd.id is null');
 			if (this.#commands[cmd.id]) throw new Error('Context.addCommand('+cmd+') FAIL: command with same cmd.id exists');
 			const key			= cmd.hotKey;
-			if (this.#keys[key]) throw new Error('Context.addCommand('+cmd+') FAIL: command with same cmd.hotKey exists');
+			if (key && this.#keys[key]) throw new Error('Context.addCommand('+cmd+') FAIL: command with same cmd.hotKey exists');
 
 			this.#commands[cmd.id]		= cmd;
-			if (key) this.#keys[key]	= cmd;
+			if (key)
+			{
+				this.#keys[key]	= cmd;
+				this.#usedKeys[key.split('+').pop()] = true;
+			}
 			if (cmd.block)
 				this.#blockTools.lastElementChild.appendChild(_buildCmd(cmd.id, cmd.text));
 			else if (cmd.inline)
@@ -276,22 +395,43 @@
 			const sel			= this.#getSelectionFx();
 			if (!sel) return this.#setBlock();
 
+			//console.log(sel);
+
+			const from			= sel.direction==='forward'
+								? { n: sel.anchorNode, o: sel.anchorOffset } 
+								: { n: sel.focusNode,  o: sel.focusOffset  };
+
+			const to			= sel.direction==='forward'
+								? { n: sel.focusNode,  o: sel.focusOffset } 
+								: { n: sel.anchorNode, o: sel.anchorOffset  };
+			
+			let moved			= false;
+			if (sel.containsNode(this.#domRoot))
+			{
+				const content	= this.#domRoot;
+				from.n			= content.firstChild;
+				while(from.n.role==='toolbar') from.n = from.n.nextElementSibling;
+				from.o			= 0;
+				to.n			= content.lastChild;
+				to.o			= to.n.nodeType===3 ? to.n.nodeValue.length : to.n.childNodes.length;
+				moved			= true;
+			}
+
+			if (!this.#domRoot.contains(from.n) || !this.#domRoot.contains(to.n)) return;
+
+			if (moved) sel.setBaseAndExtent(from.n, from.o, to.n, to.o);
+
 			// Получаем первый элемент
-			let el				= sel.anchorNode;
+			let el				= from.n;
 			if (el && el.nodeType === 3) el = el.parentNode;
 
 			const block			= _findBlock(el);
 			const collapsed		= sel.isCollapsed;
-			const inside		= collapsed || block && sel.focusNode && block.contains(sel.focusNode);
+			const inside		= collapsed || block && to.n && block.contains(to.n);
 
 			this.#collapsed		= collapsed;
-
 			// Первый элемент не поменялся или в инструментах - ничего не меняем
-			if (_onTools(el, this.#blockTools) || (this.#block===block && this.#inside===inside))
-			{
-				if (block) this.#blockTools.style.marginTop = this.#blockTools.previousSibling ? window.getComputedStyle(block).marginTop : '0';
-				return;
-			}
+			if (this.#block===block && this.#inside===inside) return _ensurePosition(this.#blockTools, block);
 
 			// Запомним новое положение
 			this.#setBlock(block, inside);
@@ -308,6 +448,8 @@
 
 		tryKey(ev)
 		{
+			if (!this.#usedKeys[ev.code]) return;
+
 			let key				= [];
 			if (ev.ctrlKey)  key.push('Ctrl');
 			if (ev.altKey)   key.push('Alt');
@@ -315,8 +457,8 @@
 			key.push(ev.code);
 			key					= key.join('+');
 
-			const command		= this.#keys[key];
-			if (command) command.tryExec(this, ev) && this.trackCursor(); else console.log('No command for ', key);
+			const command		= this.#keys[key] || this.#keys['*+'+ev.code];
+			if (command) command.tryExec(this, ev) && this.trackCursor();// else console.log('No command for ', key);
 		}
 
 		withSelection(fx)
@@ -335,15 +477,47 @@
 			}
 		}
 
-		fixEmpty(block)
+		forEachBlock(fx)
 		{
-			if (!_isAllEmpty(block.childNodes)) return;
-			block.replaceChildren(document.createElement('br'));
+			//this.#ctx.trackCursor();
+			const sel			= this.#getSelectionFx();
+			if (!sel || sel.rangeCount!==1) return false;
+
+			// Сначала соберем блоки - потом их могут удалять.
+			const range			= sel.getRangeAt(0);
+			let block			= this.#block;
+			const list			= [];
+			while(block)
+			{
+				if (block.role!=='toolbar') list.push(block);
+				block			= block.nextElementSibling;
+				if (block && !range.intersectsNode(block)) break;
+			}
+			if (list.length===0) return false;
+
+			// Теперь обработаем
+			const single		= list.length===1;
+			const selCtx		= new ContextSelection(this, sel);
+			list.forEach(block => fx(selCtx, block, single));
+			return true;
 		}
 
-		getSelection()
+		fixEmpty(block)
 		{
-			return this.#getSelectionFx();
+			if (!block) return;
+			const isRoot		= block.tagName==='ARTICLE';
+			if (_isAllEmpty(block.childNodes, isRoot))
+			{
+				let br			= document.createElement('br');
+				if (isRoot)
+				{
+					const p		= document.createElement('P');
+					p.appendChild(br);
+					br			= p;
+				}
+				block.replaceChildren(br);
+				if (isRoot) this.#getSelectionFx().setPosition(br);
+			}
 		}
 
 		#setBlock(block, inside)
@@ -360,13 +534,13 @@
 				this.#blockTools.firstChild.innerText = block.tagName || '*';
 				block.insertAdjacentElement('beforebegin', this.#blockTools);
 				block.classList.add('active');
-				this.#blockTools.style.marginTop = this.#blockTools.previousSibling ? window.getComputedStyle(block).marginTop : '0';
+				_ensurePosition(this.#blockTools, block);
 			} else
 			{
 				this.#blockTools.remove();
 			}
 
-			console.log('Context changed: ', block && block.tagName || 'no block', inside ? 'inside block' : 'multi/no blocks', this.#collapsed ? 'collapsed' : 'range');
+			//console.log('Context changed: ', block && block.tagName || 'no block', inside ? 'inside block' : 'multi/no blocks', this.#collapsed ? 'collapsed' : 'range');
 		}
 	}
 
@@ -437,27 +611,33 @@
 			layout.addEventListener('mousedown',(ev) => { clearTimeout(tid); this.#context.trackCursor(); });
 			layout.addEventListener('keydown',	(ev) => { clearTimeout(tid); this.#context.trackCursor(); this.#context.tryKey(ev); });
 			layout.addEventListener('mouseup',	(ev) => { clearTimeout(tid); this.#context.trackCursor(); });
-			layout.addEventListener('keyup',	(ev) => { clearTimeout(tid); this.#context.trackCursor(); });
+			layout.addEventListener('keyup',	(ev) => { clearTimeout(tid); this.#context.trackCursor(); _stop(ev); });
 			layout.addEventListener('input',	(ev) => { clearTimeout(tid); this.#context.trackCursor(); });
 
 			blockTools .addEventListener('click', (ev) => this.#tryCmd(ev))
 			inlineTools.addEventListener('click', (ev) => this.#tryCmd(ev))
 
-			this.#context.addCommand(new NewLine());
-			this.#context.addCommand(new MergeToPrev());
+			const article		= _initEmptyRoot();
+			layout.replaceChildren(this.#inlineTools, article);
+			this.#context.setDOMRoot(article);
 
-			this.#context.addCommand(new BlockTypeCmd('set-h1', 'Заголовок 1', 'H1'));
-			this.#context.addCommand(new BlockTypeCmd('set-h2', 'Заголовок 2', 'H2'));
-			this.#context.addCommand(new BlockTypeCmd('set-h3', 'Заголовок 3', 'H3'));
-			this.#context.addCommand(new BlockTypeCmd('set-p',  '¶ Абзац',     'P' ));
+			this.addCommands(
+				new NewLine(), 
+				new MergeToPrev(), 
+				new MergeNext()
+			);
+		}
 
-			this.#context.addCommand(new TextCmd('toggle-b', 'B', 'B'));
-			this.#context.addCommand(new TextCmd('toggle-i', 'I', 'I'));
+		addCommands(...cmd)
+		{
+			cmd.forEach(this.#context.addCommand, this.#context);
+			return this;
 		}
 
 		useRender(renderFx)
 		{
 			this.#renderFx		= renderFx;
+			return this;
 		}
 
 		setDOM(dom)
@@ -467,12 +647,12 @@
 			if (dom.type!=='ROOT' || !dom.items || !dom.urls) throw new Error('DmMDEditor.setDom FAIL: invalid DOM - required { type: ROOT, items: [...], urls: {...} }');
 
 			// Сносим ВСЕ!
-			const layout		= this.#layout;
-			layout.replaceChildren(this.#inlineTools);
-			
-			const article		= document.createElement('section');
-			article.innerHTML	= this.#renderFx(dom);
-			layout.appendChild(article.firstElementChild);
+			const parser		= document.createElement('section');
+			parser.innerHTML	= this.#renderFx(dom);
+			const article		= parser.firstElementChild;
+			this.#layout.replaceChildren(this.#inlineTools, article);
+			this.#context.setDOMRoot(article);
+			return this;
 		}
 
 		#tryCmd(ev)
@@ -484,16 +664,6 @@
 
 	customElements.define("dmmd-editor", DmMDEditor);
 
-	function _onTools(el, blockTools)
-	{
-		while(el)
-		{
-			if (el===blockTools) return true;
-			el					= el.parentNode;
-		}
-		return false;
-	}
-
 	const _blockTags			= [ 'P', 'H1', 'H2', 'H3' ];
 
 	function _findBlock(el)
@@ -504,6 +674,30 @@
 			el					= el.parentNode;
 		}
 		return null;
+	}
+
+	function _ensurePosition(el, block)
+	{
+		if (!block || !el) return;
+
+		const elR				= el.getBoundingClientRect();
+		const blockR			= block.getBoundingClientRect();
+
+		const elY				= elR.y-(el.dataset.lastDelta || 0);
+		const blockY			= blockR.y+1;
+		const delta				= Math.round(blockY-elY);
+		el.style.marginTop		= delta+'px';
+		el.dataset.lastDelta	= delta;
+	}
+
+	function _initEmptyRoot()
+	{
+		const p					= document.createElement('p');
+		p.appendChild(document.createElement('br'));
+
+		const article			= document.createElement('article');
+		article.appendChild(p);
+		return article;
 	}
 
 	function _buildCmd(cmd, txt)
@@ -524,6 +718,13 @@
 		button.setAttribute("class", "button");
 		tools.appendChild(button);
 		tools.appendChild(menu);
+	}
+
+	function _getNodesLength(nodes)
+	{
+		const len				= nodes.length;
+		if (len!==1) return len;
+		return nodes[0].tagName==='BR' ? 0 : 1;
 	}
 
 	function _isEmpty(el, skipBR)
