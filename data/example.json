@@ -1,0 +1,2287 @@
+﻿{
+	"type": "ROOT",
+	"items": [
+		{
+			"type": "P",
+			"items": [
+				"Example based on ",
+				{
+					"type": "LINK",
+					"urlid": "#0",
+					"items": [
+						"Github markdown doc syntax"
+					]
+				}
+			]
+		},
+		{
+			"type": "H",
+			"lvl": 1,
+			"items": [
+				"A first-level heading"
+			]
+		},
+		{
+			"type": "H",
+			"lvl": 2,
+			"items": [
+				"A second-level heading"
+			]
+		},
+		{
+			"type": "H",
+			"lvl": 3,
+			"items": [
+				"A third-level heading"
+			]
+		},
+		{
+			"type": "HR"
+		},
+		{
+			"type": "H",
+			"lvl": 2,
+			"items": [
+				"Inline elements"
+			]
+		},
+		{
+			"type": "UL",
+			"items": [
+				{
+					"type": "LI",
+					"items": [
+						{
+							"type": "P",
+							"items": [
+								"Bold:",
+								{
+									"type": "BR"
+								},
+								{
+									"type": "CODE",
+									"text": "**This is bold text**"
+								},
+								" ⇒ ",
+								{
+									"type": "EM",
+									"lvl": 2,
+									"items": [
+										"This is bold text"
+									]
+								},
+								{
+									"type": "BR"
+								},
+								{
+									"type": "CODE",
+									"text": "__This is bold text__"
+								},
+								" ⇒ ",
+								{
+									"type": "EM",
+									"lvl": 2,
+									"items": [
+										"This is bold text"
+									]
+								}
+							]
+						}
+					]
+				},
+				{
+					"type": "LI",
+					"items": [
+						{
+							"type": "P",
+							"items": [
+								"Italic:",
+								{
+									"type": "BR"
+								},
+								{
+									"type": "CODE",
+									"text": "*This text is italicized*"
+								},
+								" ⇒ ",
+								{
+									"type": "EM",
+									"lvl": 1,
+									"items": [
+										"This text is italicized"
+									]
+								},
+								{
+									"type": "BR"
+								},
+								{
+									"type": "CODE",
+									"text": "_This text is italicized_"
+								},
+								" ⇒ ",
+								{
+									"type": "EM",
+									"lvl": 1,
+									"items": [
+										"This text is italicized"
+									]
+								}
+							]
+						}
+					]
+				},
+				{
+					"type": "LI",
+					"items": [
+						{
+							"type": "P",
+							"items": [
+								"All bold and italic:",
+								{
+									"type": "BR"
+								},
+								{
+									"type": "CODE",
+									"text": "***All this text is important***"
+								},
+								" ⇒ ",
+								{
+									"type": "EM",
+									"lvl": 3,
+									"items": [
+										"All this text is important"
+									]
+								}
+							]
+						}
+					]
+				},
+				{
+					"type": "LI",
+					"items": [
+						{
+							"type": "P",
+							"items": [
+								"Bold and nested italic:",
+								{
+									"type": "BR"
+								},
+								{
+									"type": "CODE",
+									"text": "**This text is *extremely* important**"
+								},
+								" ⇒ ",
+								{
+									"type": "EM",
+									"lvl": 2,
+									"items": [
+										"This text is ",
+										{
+											"type": "EM",
+											"lvl": 1,
+											"items": [
+												"extremely"
+											]
+										},
+										" important"
+									]
+								},
+								{
+									"type": "BR"
+								},
+								{
+									"type": "CODE",
+									"text": "*This text is **extremely** important*"
+								},
+								" ⇒ ",
+								{
+									"type": "EM",
+									"lvl": 1,
+									"items": [
+										"This text is ",
+										{
+											"type": "EM",
+											"lvl": 2,
+											"items": [
+												"extremely"
+											]
+										},
+										" important"
+									]
+								}
+							]
+						}
+					]
+				},
+				{
+					"type": "LI",
+					"items": [
+						{
+							"type": "P",
+							"items": [
+								"Strikethrough:",
+								{
+									"type": "BR"
+								},
+								{
+									"type": "CODE",
+									"text": "~~This was mistaken text~~"
+								},
+								" ⇒ ",
+								{
+									"type": "DEL",
+									"items": [
+										"This was mistaken text"
+									]
+								}
+							]
+						}
+					]
+				},
+				{
+					"type": "LI",
+					"items": [
+						{
+							"type": "P",
+							"items": [
+								"Marked:",
+								{
+									"type": "BR"
+								},
+								{
+									"type": "CODE",
+									"text": "==This was marked text=="
+								},
+								" ⇒ ",
+								{
+									"type": "MARK",
+									"items": [
+										"This was marked text"
+									]
+								}
+							]
+						}
+					]
+				},
+				{
+					"type": "LI",
+					"items": [
+						{
+							"type": "P",
+							"items": [
+								"Subscript:",
+								{
+									"type": "BR"
+								},
+								{
+									"type": "CODE",
+									"text": "This is a <sub>subscript</sub> text"
+								},
+								" ⇒ This is a ",
+								{
+									"type": "SUB",
+									"items": [
+										"subscript"
+									]
+								},
+								" text",
+								{
+									"type": "BR"
+								},
+								{
+									"type": "CODE",
+									"text": "This is a ~subscript~ text"
+								},
+								" ⇒ This is a ",
+								{
+									"type": "SUB",
+									"items": [
+										"subscript"
+									]
+								},
+								" text"
+							]
+						}
+					]
+				},
+				{
+					"type": "LI",
+					"items": [
+						{
+							"type": "P",
+							"items": [
+								"Superscript:",
+								{
+									"type": "BR"
+								},
+								{
+									"type": "CODE",
+									"text": "This is a <sup>superscript</sup> text"
+								},
+								" ⇒ This is a ",
+								{
+									"type": "SUP",
+									"items": [
+										"superscript"
+									]
+								},
+								" text",
+								{
+									"type": "BR"
+								},
+								{
+									"type": "CODE",
+									"text": "This is a ^superscript^ text"
+								},
+								" ⇒ This is a ",
+								{
+									"type": "SUP",
+									"items": [
+										"superscript"
+									]
+								},
+								" text"
+							]
+						}
+					]
+				},
+				{
+					"type": "LI",
+					"items": [
+						{
+							"type": "P",
+							"items": [
+								"Inline code:",
+								{
+									"type": "BR"
+								},
+								{
+									"type": "CODE",
+									"text": "Use `git status` to list..."
+								},
+								" ⇒ Use ",
+								{
+									"type": "CODE",
+									"text": "git status"
+								},
+								" to list…"
+							]
+						}
+					]
+				},
+				{
+					"type": "LI",
+					"items": [
+						{
+							"type": "P",
+							"items": [
+								{
+									"type": "EM",
+									"lvl": 2,
+									"items": [
+										"Links:"
+									]
+								}
+							]
+						},
+						{
+							"type": "UL",
+							"items": [
+								{
+									"type": "LI",
+									"items": [
+										{
+											"type": "P",
+											"items": [
+												"Link in text",
+												{
+													"type": "BR"
+												},
+												{
+													"type": "CODE",
+													"text": "[GitHub Pages](https://pages.github.com/)"
+												},
+												" => ",
+												{
+													"type": "LINK",
+													"urlid": "#1",
+													"items": [
+														"GitHub Pages"
+													]
+												}
+											]
+										}
+									]
+								},
+								{
+									"type": "LI",
+									"items": [
+										{
+											"type": "P",
+											"items": [
+												"Easy link",
+												{
+													"type": "BR"
+												},
+												{
+													"type": "CODE",
+													"text": "<https://www.markdownguide.org>"
+												},
+												" ⇒ ",
+												{
+													"type": "LINK",
+													"urlid": "#2",
+													"items": [
+														"https://www.markdownguide.org"
+													]
+												}
+											]
+										}
+									]
+								},
+								{
+									"type": "LI",
+									"items": [
+										{
+											"type": "P",
+											"items": [
+												"Easy email link",
+												{
+													"type": "BR"
+												},
+												{
+													"type": "CODE",
+													"text": "<fake@example.com>"
+												},
+												" ⇒ ",
+												{
+													"type": "LINK",
+													"urlid": "#3",
+													"items": [
+														"fake@example.com"
+													]
+												}
+											]
+										}
+									]
+								},
+								{
+									"type": "LI",
+									"items": [
+										{
+											"type": "P",
+											"items": [
+												"Link from links list at end",
+												{
+													"type": "BR"
+												},
+												{
+													"type": "CODE",
+													"text": "[hobbit-hole][1]"
+												},
+												" ⇒ ",
+												{
+													"type": "LINK",
+													"urlid": "1",
+													"items": [
+														"hobbit-hole"
+													]
+												}
+											]
+										}
+									]
+								},
+								{
+									"type": "LI",
+									"items": [
+										{
+											"type": "P",
+											"items": [
+												"Local relative link",
+												{
+													"type": "BR"
+												},
+												{
+													"type": "CODE",
+													"text": "</index.html>"
+												},
+												" ⇒ ",
+												{
+													"type": "LINK",
+													"urlid": "#4",
+													"items": [
+														"/index.html"
+													]
+												},
+												{
+													"type": "BR"
+												},
+												{
+													"type": "CODE",
+													"text": "[this page](/index.html)"
+												},
+												" ⇒ ",
+												{
+													"type": "LINK",
+													"urlid": "#5",
+													"items": [
+														"this page"
+													]
+												},
+												{
+													"type": "BR"
+												},
+												{
+													"type": "CODE",
+													"text": "[this page][self]"
+												},
+												" ⇒ ",
+												{
+													"type": "LINK",
+													"urlid": "self",
+													"items": [
+														"this page"
+													]
+												}
+											]
+										}
+									]
+								}
+							]
+						}
+					]
+				},
+				{
+					"type": "LI",
+					"items": [
+						{
+							"type": "P",
+							"items": [
+								"Standard/Simple line breaks:"
+							]
+						},
+						{
+							"type": "UL",
+							"items": [
+								{
+									"type": "LI",
+									"items": [
+										{
+											"type": "P",
+											"items": [
+												"Standard: two spaces and \\n",
+												{
+													"type": "BR"
+												},
+												"break line"
+											]
+										}
+									]
+								},
+								{
+									"type": "LI",
+									"items": [
+										{
+											"type": "P",
+											"items": [
+												"Simple: any \\n",
+												{
+													"type": "BR"
+												},
+												"break line"
+											]
+										}
+									]
+								}
+							]
+						}
+					]
+				},
+				{
+					"type": "LI",
+					"items": [
+						{
+							"type": "P",
+							"items": [
+								"Mentioning people and the like:",
+								{
+									"type": "BR"
+								},
+								{
+									"type": "CODE",
+									"text": "@github/support"
+								},
+								" ⇒ ",
+								{
+									"type": "MENTION",
+									"group": "github",
+									"id": "support"
+								},
+								" (no link)",
+								{
+									"type": "BR"
+								},
+								{
+									"type": "CODE",
+									"text": "@github/ETCDema"
+								},
+								" ⇒ ",
+								{
+									"type": "MENTION",
+									"group": "github",
+									"id": "ETCDema"
+								},
+								" (with link from ext)"
+							]
+						}
+					]
+				},
+				{
+					"type": "LI",
+					"items": [
+						{
+							"type": "P",
+							"items": [
+								"Images:",
+								{
+									"type": "BR"
+								},
+								{
+									"type": "CODE",
+									"text": "![Octocat smiling and raising a tentacle.](https://myoctocat.com/assets/images/base-octocat.svg 32*32)"
+								},
+								" => ",
+								{
+									"type": "MEDIA",
+									"block": false,
+									"urlid": "#6",
+									"items": [
+										"Octocat smiling and raising a tentacle."
+									]
+								}
+							]
+						}
+					]
+				},
+				{
+					"type": "LI",
+					"items": [
+						{
+							"type": "P",
+							"items": [
+								"Image in float box - ",
+								{
+									"type": "CODE",
+									"text": "!![Text in **floating** box may be with `Markdown`](https://myoctocat.com/assets/images/base-octocat.svg 128*)"
+								},
+								" ⇒",
+								{
+									"type": "MEDIA",
+									"block": true,
+									"urlid": "#7",
+									"items": [
+										"Text in ",
+										{
+											"type": "EM",
+											"lvl": 2,
+											"items": [
+												"floating"
+											]
+										},
+										" box may be with ",
+										{
+											"type": "CODE",
+											"text": "Markdown"
+										}
+									]
+								},
+								"⇐ floating box from here, ",
+								{
+									"type": "EM",
+									"lvl": 1,
+									"items": [
+										"this text after floating box"
+									]
+								}
+							]
+						}
+					]
+				},
+				{
+					"type": "LI",
+					"items": [
+						{
+							"type": "P",
+							"items": [
+								"Symbols:",
+								{
+									"type": "BR"
+								},
+								{
+									"type": "CODE",
+									"text": "..."
+								},
+								" ⇒ …",
+								{
+									"type": "BR"
+								},
+								{
+									"type": "CODE",
+									"text": "(c)"
+								},
+								" ⇒  ©️",
+								{
+									"type": "BR"
+								},
+								{
+									"type": "CODE",
+									"text": "(TM)"
+								},
+								" ⇒ ™️",
+								{
+									"type": "BR"
+								},
+								{
+									"type": "CODE",
+									"text": "(R)"
+								},
+								" ⇒ ®️",
+								{
+									"type": "BR"
+								},
+								"and arrows: ",
+								{
+									"type": "CODE",
+									"text": "<-- <--> --> <== <==> ==>"
+								},
+								" ← ↔ → ⇐ ⇔ ⇒"
+							]
+						}
+					]
+				}
+			]
+		},
+		{
+			"type": "HR"
+		},
+		{
+			"type": "H",
+			"lvl": 2,
+			"items": [
+				"Block elements"
+			]
+		},
+		{
+			"type": "H",
+			"lvl": 3,
+			"items": [
+				"Blockquotes"
+			]
+		},
+		{
+			"type": "QUOTE",
+			"items": [
+				{
+					"type": "P",
+					"items": [
+						"Text that is a quote"
+					]
+				}
+			]
+		},
+		{
+			"type": "H",
+			"lvl": 3,
+			"items": [
+				"Blockquotes with Other Elements"
+			]
+		},
+		{
+			"type": "QUOTE",
+			"items": [
+				{
+					"type": "H",
+					"lvl": 4,
+					"items": [
+						"The quarterly results look great!"
+					]
+				},
+				{
+					"type": "UL",
+					"items": [
+						{
+							"type": "LI",
+							"items": [
+								{
+									"type": "P",
+									"items": [
+										"Revenue was off the chart."
+									]
+								}
+							]
+						},
+						{
+							"type": "LI",
+							"items": [
+								{
+									"type": "P",
+									"items": [
+										"Profits were higher than ever."
+									]
+								},
+								{
+									"type": "P",
+									"items": [
+										{
+											"type": "EM",
+											"lvl": 1,
+											"items": [
+												"Everything"
+											]
+										},
+										" is going according to ",
+										{
+											"type": "EM",
+											"lvl": 2,
+											"items": [
+												"plan"
+											]
+										},
+										"."
+									]
+								}
+							]
+						}
+					]
+				},
+				{
+					"type": "P",
+					"items": [
+						"New paragraph not in list."
+					]
+				}
+			]
+		},
+		{
+			"type": "H",
+			"lvl": 3,
+			"items": [
+				"Alerts (",
+				{
+					"type": "EM",
+					"lvl": 1,
+					"items": [
+						"github blockquotes extension"
+					]
+				},
+				")"
+			]
+		},
+		{
+			"type": "ALERT",
+			"items": [
+				{
+					"type": "P",
+					"items": [
+						"Highlights information that users should take into account, even when skimming."
+					]
+				}
+			],
+			"alert": "note"
+		},
+		{
+			"type": "ALERT",
+			"items": [
+				{
+					"type": "P",
+					"items": [
+						"Crucial information necessary for users to succeed."
+					]
+				}
+			],
+			"alert": "important"
+		},
+		{
+			"type": "ALERT",
+			"items": [
+				{
+					"type": "P",
+					"items": [
+						"Critical content demanding immediate user attention due to potential risks."
+					]
+				}
+			],
+			"alert": "warning"
+		},
+		{
+			"type": "HR"
+		},
+		{
+			"type": "H",
+			"lvl": 3,
+			"items": [
+				"Lists"
+			]
+		},
+		{
+			"type": "UL",
+			"items": [
+				{
+					"type": "LI",
+					"items": [
+						{
+							"type": "P",
+							"items": [
+								"George Washington"
+							]
+						}
+					]
+				},
+				{
+					"type": "LI",
+					"items": [
+						{
+							"type": "P",
+							"items": [
+								"John Adams"
+							]
+						}
+					]
+				},
+				{
+					"type": "LI",
+					"items": [
+						{
+							"type": "P",
+							"items": [
+								"Thomas Jefferson"
+							]
+						}
+					]
+				}
+			]
+		},
+		{
+			"type": "P",
+			"items": [
+				"To order your list, precede each line with a number."
+			]
+		},
+		{
+			"type": "OL",
+			"items": [
+				{
+					"type": "LI",
+					"items": [
+						{
+							"type": "P",
+							"items": [
+								"James Madison"
+							]
+						}
+					]
+				},
+				{
+					"type": "LI",
+					"items": [
+						{
+							"type": "P",
+							"items": [
+								"James Monroe"
+							]
+						}
+					]
+				},
+				{
+					"type": "LI",
+					"items": [
+						{
+							"type": "P",
+							"items": [
+								"John Quincy Adams"
+							]
+						}
+					]
+				}
+			]
+		},
+		{
+			"type": "P",
+			"items": [
+				"Nested list"
+			]
+		},
+		{
+			"type": "OL",
+			"items": [
+				{
+					"type": "LI",
+					"items": [
+						{
+							"type": "P",
+							"items": [
+								"First list item"
+							]
+						},
+						{
+							"type": "UL",
+							"items": [
+								{
+									"type": "LI",
+									"items": [
+										{
+											"type": "P",
+											"items": [
+												"First nested list item"
+											]
+										},
+										{
+											"type": "UL",
+											"items": [
+												{
+													"type": "LI",
+													"items": [
+														{
+															"type": "P",
+															"items": [
+																"Second nested list item"
+															]
+														}
+													]
+												}
+											]
+										}
+									]
+								}
+							]
+						}
+					]
+				}
+			]
+		},
+		{
+			"type": "P",
+			"items": [
+				"List and paragraph"
+			]
+		},
+		{
+			"type": "UL",
+			"items": [
+				{
+					"type": "LI",
+					"items": [
+						{
+							"type": "P",
+							"items": [
+								"This is the first list item."
+							]
+						}
+					]
+				},
+				{
+					"type": "LI",
+					"items": [
+						{
+							"type": "P",
+							"items": [
+								"Here's the second list item."
+							]
+						},
+						{
+							"type": "P",
+							"items": [
+								"I need to add another paragraph below the second list item."
+							]
+						}
+					]
+				},
+				{
+					"type": "LI",
+					"items": [
+						{
+							"type": "P",
+							"items": [
+								"And here's the third list item."
+							]
+						}
+					]
+				}
+			]
+		},
+		{
+			"type": "P",
+			"items": [
+				"List and quotes"
+			]
+		},
+		{
+			"type": "UL",
+			"items": [
+				{
+					"type": "LI",
+					"items": [
+						{
+							"type": "P",
+							"items": [
+								"This is the first list item."
+							]
+						}
+					]
+				},
+				{
+					"type": "LI",
+					"items": [
+						{
+							"type": "P",
+							"items": [
+								"Here's the second list item."
+							]
+						},
+						{
+							"type": "QUOTE",
+							"items": [
+								{
+									"type": "P",
+									"items": [
+										"A blockquote would look great below the second list item."
+									]
+								}
+							]
+						}
+					]
+				},
+				{
+					"type": "LI",
+					"items": [
+						{
+							"type": "P",
+							"items": [
+								"And here's the third list item."
+							]
+						}
+					]
+				}
+			]
+		},
+		{
+			"type": "HR"
+		},
+		{
+			"type": "H",
+			"lvl": 3,
+			"items": [
+				"Tables"
+			]
+		},
+		{
+			"type": "TABLE",
+			"cols": [
+				"L",
+				"C",
+				"R",
+				"L"
+			],
+			"rows": [
+				[
+					{
+						"type": "TH",
+						"items": [
+							"Column 1"
+						]
+					},
+					{
+						"type": "TH",
+						"items": [
+							"Column 2"
+						]
+					},
+					{
+						"type": "TH",
+						"items": [
+							"Column 3"
+						]
+					},
+					{
+						"type": "TH",
+						"items": [
+							"Column 4"
+						]
+					}
+				],
+				[
+					{
+						"type": "TD",
+						"items": [
+							"Align content left"
+						]
+					},
+					{
+						"type": "TD",
+						"items": [
+							"Centered content"
+						]
+					},
+					{
+						"type": "TD",
+						"items": [
+							"Align content right"
+						]
+					},
+					{
+						"type": "TD",
+						"items": [
+							"Default content align"
+						]
+					}
+				],
+				[
+					{
+						"type": "TD",
+						"items": [
+							"Text 1"
+						]
+					},
+					{
+						"type": "TD",
+						"items": [
+							"Text 2"
+						]
+					},
+					{
+						"type": "TD",
+						"items": [
+							"Text 3"
+						]
+					},
+					{
+						"type": "TD",
+						"items": [
+							"Text 4"
+						]
+					}
+				]
+			]
+		},
+		{
+			"type": "P",
+			"items": [
+				"Tables & inline elements"
+			]
+		},
+		{
+			"type": "TABLE",
+			"cols": [
+				"R",
+				"L"
+			],
+			"rows": [
+				[
+					{
+						"type": "TH",
+						"items": [
+							"Element"
+						]
+					},
+					{
+						"type": "TH",
+						"items": [
+							"Example"
+						]
+					}
+				],
+				[
+					{
+						"type": "TD",
+						"items": [
+							"Bold 1"
+						]
+					},
+					{
+						"type": "TD",
+						"items": [
+							{
+								"type": "CODE",
+								"text": "**This is bold text**"
+							},
+							" ⇒ ",
+							{
+								"type": "EM",
+								"lvl": 2,
+								"items": [
+									"This is bold text"
+								]
+							}
+						]
+					}
+				],
+				[
+					{
+						"type": "TD",
+						"items": [
+							"Bold 2"
+						]
+					},
+					{
+						"type": "TD",
+						"items": [
+							{
+								"type": "CODE",
+								"text": "__This is bold text__"
+							},
+							" ⇒ ",
+							{
+								"type": "EM",
+								"lvl": 2,
+								"items": [
+									"This is bold text"
+								]
+							}
+						]
+					}
+				],
+				[
+					{
+						"type": "TD",
+						"items": [
+							"Italic 1"
+						]
+					},
+					{
+						"type": "TD",
+						"items": [
+							{
+								"type": "CODE",
+								"text": "*This text is italicized*"
+							},
+							" ⇒ ",
+							{
+								"type": "EM",
+								"lvl": 1,
+								"items": [
+									"This text is italicized"
+								]
+							}
+						]
+					}
+				],
+				[
+					{
+						"type": "TD",
+						"items": [
+							"Italic 2"
+						]
+					},
+					{
+						"type": "TD",
+						"items": [
+							{
+								"type": "CODE",
+								"text": "_This text is italicized_"
+							},
+							" ⇒ ",
+							{
+								"type": "EM",
+								"lvl": 1,
+								"items": [
+									"This text is italicized"
+								]
+							}
+						]
+					}
+				],
+				[
+					{
+						"type": "TD",
+						"items": [
+							"All bold and italic"
+						]
+					},
+					{
+						"type": "TD",
+						"items": [
+							{
+								"type": "CODE",
+								"text": "***All this text is important***"
+							},
+							" ⇒ ",
+							{
+								"type": "EM",
+								"lvl": 3,
+								"items": [
+									"All this text is important"
+								]
+							}
+						]
+					}
+				],
+				[
+					{
+						"type": "TD",
+						"items": [
+							"Bold and nested italic 1"
+						]
+					},
+					{
+						"type": "TD",
+						"items": [
+							{
+								"type": "CODE",
+								"text": "**This text is *extremely* important**"
+							},
+							" ⇒ ",
+							{
+								"type": "EM",
+								"lvl": 2,
+								"items": [
+									"This text is ",
+									{
+										"type": "EM",
+										"lvl": 1,
+										"items": [
+											"extremely"
+										]
+									},
+									" important"
+								]
+							}
+						]
+					}
+				],
+				[
+					{
+						"type": "TD",
+						"items": [
+							"Bold and nested italic 2"
+						]
+					},
+					{
+						"type": "TD",
+						"items": [
+							{
+								"type": "CODE",
+								"text": "*This text is **extremely** important*"
+							},
+							" ⇒ ",
+							{
+								"type": "EM",
+								"lvl": 1,
+								"items": [
+									"This text is ",
+									{
+										"type": "EM",
+										"lvl": 2,
+										"items": [
+											"extremely"
+										]
+									},
+									" important"
+								]
+							}
+						]
+					}
+				],
+				[
+					{
+						"type": "TD",
+						"items": [
+							"Strikethrough"
+						]
+					},
+					{
+						"type": "TD",
+						"items": [
+							{
+								"type": "CODE",
+								"text": "~~This was mistaken text~~"
+							},
+							" ⇒ ",
+							{
+								"type": "DEL",
+								"items": [
+									"This was mistaken text"
+								]
+							}
+						]
+					}
+				],
+				[
+					{
+						"type": "TD",
+						"items": [
+							"Marked"
+						]
+					},
+					{
+						"type": "TD",
+						"items": [
+							{
+								"type": "CODE",
+								"text": "==This was marked text=="
+							},
+							" ⇒ ",
+							{
+								"type": "MARK",
+								"items": [
+									"This was marked text"
+								]
+							}
+						]
+					}
+				],
+				[
+					{
+						"type": "TD",
+						"items": [
+							"Subscript 1"
+						]
+					},
+					{
+						"type": "TD",
+						"items": [
+							{
+								"type": "CODE",
+								"text": "This is a <sub>subscript</sub> text"
+							},
+							" ⇒ This is a ",
+							{
+								"type": "SUB",
+								"items": [
+									"subscript"
+								]
+							},
+							" text"
+						]
+					}
+				],
+				[
+					{
+						"type": "TD",
+						"items": [
+							"Subscript 2"
+						]
+					},
+					{
+						"type": "TD",
+						"items": [
+							{
+								"type": "CODE",
+								"text": "This is a ~subscript~ text"
+							},
+							" ⇒ This is a ",
+							{
+								"type": "SUB",
+								"items": [
+									"subscript"
+								]
+							},
+							" text"
+						]
+					}
+				],
+				[
+					{
+						"type": "TD",
+						"items": [
+							"Superscript 1"
+						]
+					},
+					{
+						"type": "TD",
+						"items": [
+							{
+								"type": "CODE",
+								"text": "This is a <sup>superscript</sup> text"
+							},
+							" ⇒ This is a ",
+							{
+								"type": "SUP",
+								"items": [
+									"superscript"
+								]
+							},
+							" text"
+						]
+					}
+				],
+				[
+					{
+						"type": "TD",
+						"items": [
+							"Superscript 2"
+						]
+					},
+					{
+						"type": "TD",
+						"items": [
+							{
+								"type": "CODE",
+								"text": "This is a ^superscript^ text"
+							},
+							" ⇒ This is a ",
+							{
+								"type": "SUP",
+								"items": [
+									"superscript"
+								]
+							},
+							" text"
+						]
+					}
+				],
+				[
+					{
+						"type": "TD",
+						"items": [
+							"Inline code"
+						]
+					},
+					{
+						"type": "TD",
+						"items": [
+							{
+								"type": "CODE",
+								"text": "Use `git status` to list..."
+							},
+							" ⇒ Use ",
+							{
+								"type": "CODE",
+								"text": "git status"
+							},
+							" to list…"
+						]
+					}
+				],
+				[
+					{
+						"type": "TD",
+						"items": [
+							"Link in text"
+						]
+					},
+					{
+						"type": "TD",
+						"items": [
+							{
+								"type": "CODE",
+								"text": "[GitHub Pages](https://pages.github.com/)"
+							},
+							" => ",
+							{
+								"type": "LINK",
+								"urlid": "#8",
+								"items": [
+									"GitHub Pages"
+								]
+							}
+						]
+					}
+				],
+				[
+					{
+						"type": "TD",
+						"items": [
+							"Easy link"
+						]
+					},
+					{
+						"type": "TD",
+						"items": [
+							{
+								"type": "CODE",
+								"text": "<https://www.markdownguide.org>"
+							},
+							" ⇒ ",
+							{
+								"type": "LINK",
+								"urlid": "#9",
+								"items": [
+									"https://www.markdownguide.org"
+								]
+							}
+						]
+					}
+				],
+				[
+					{
+						"type": "TD",
+						"items": [
+							"Easy email link"
+						]
+					},
+					{
+						"type": "TD",
+						"items": [
+							{
+								"type": "CODE",
+								"text": "<fake@example.com>"
+							},
+							" ⇒ ",
+							{
+								"type": "LINK",
+								"urlid": "#10",
+								"items": [
+									"fake@example.com"
+								]
+							}
+						]
+					}
+				],
+				[
+					{
+						"type": "TD",
+						"items": [
+							"Link from links list at end"
+						]
+					},
+					{
+						"type": "TD",
+						"items": [
+							{
+								"type": "CODE",
+								"text": "[hobbit-hole][1]"
+							},
+							" ⇒ ",
+							{
+								"type": "LINK",
+								"urlid": "1",
+								"items": [
+									"hobbit-hole"
+								]
+							}
+						]
+					}
+				],
+				[
+					{
+						"type": "TD",
+						"items": [
+							"Local relative link 1"
+						]
+					},
+					{
+						"type": "TD",
+						"items": [
+							{
+								"type": "CODE",
+								"text": "</index.html>"
+							},
+							" ⇒ ",
+							{
+								"type": "LINK",
+								"urlid": "#11",
+								"items": [
+									"/index.html"
+								]
+							}
+						]
+					}
+				],
+				[
+					{
+						"type": "TD",
+						"items": [
+							"Local relative link 2"
+						]
+					},
+					{
+						"type": "TD",
+						"items": [
+							{
+								"type": "CODE",
+								"text": "[this page](/index.html)"
+							},
+							" ⇒ ",
+							{
+								"type": "LINK",
+								"urlid": "#12",
+								"items": [
+									"this page"
+								]
+							}
+						]
+					}
+				],
+				[
+					{
+						"type": "TD",
+						"items": [
+							"Local relative link 3"
+						]
+					},
+					{
+						"type": "TD",
+						"items": [
+							{
+								"type": "CODE",
+								"text": "[this page][self]"
+							},
+							" ⇒ ",
+							{
+								"type": "LINK",
+								"urlid": "self",
+								"items": [
+									"this page"
+								]
+							}
+						]
+					}
+				],
+				[
+					{
+						"type": "TD",
+						"items": [
+							"Mentioning people and the like 1"
+						]
+					},
+					{
+						"type": "TD",
+						"items": [
+							{
+								"type": "CODE",
+								"text": "@github/support"
+							},
+							" ⇒ ",
+							{
+								"type": "MENTION",
+								"group": "github",
+								"id": "support"
+							},
+							" (no link)"
+						]
+					}
+				],
+				[
+					{
+						"type": "TD",
+						"items": [
+							"Mentioning people and the like 2"
+						]
+					},
+					{
+						"type": "TD",
+						"items": [
+							{
+								"type": "CODE",
+								"text": "@github/ETCDema"
+							},
+							" ⇒ ",
+							{
+								"type": "MENTION",
+								"group": "github",
+								"id": "ETCDema"
+							},
+							" (with link from ext)"
+						]
+					}
+				],
+				[
+					{
+						"type": "TD",
+						"items": [
+							"Images"
+						]
+					},
+					{
+						"type": "TD",
+						"items": [
+							{
+								"type": "CODE",
+								"text": "![Octocat smiling and raising a tentacle.](https://myoctocat.com/assets/images/base-octocat.svg 32*32)"
+							},
+							" => ",
+							{
+								"type": "MEDIA",
+								"block": false,
+								"urlid": "#13",
+								"items": [
+									"Octocat smiling and raising a tentacle."
+								]
+							}
+						]
+					}
+				],
+				[
+					{
+						"type": "TD",
+						"items": [
+							"Image in float box"
+						]
+					},
+					{
+						"type": "TD",
+						"items": [
+							{
+								"type": "CODE",
+								"text": "!![Text in **floating** box may be with `Markdown`](https://myoctocat.com/assets/images/base-octocat.svg 128*)"
+							},
+							" ⇒",
+							{
+								"type": "MEDIA",
+								"block": true,
+								"urlid": "#14",
+								"items": [
+									"Text in ",
+									{
+										"type": "EM",
+										"lvl": 2,
+										"items": [
+											"floating"
+										]
+									},
+									" box may be with ",
+									{
+										"type": "CODE",
+										"text": "Markdown"
+									}
+								]
+							},
+							"⇐ floating box from here, ",
+							{
+								"type": "EM",
+								"lvl": 1,
+								"items": [
+									"this text after floating box"
+								]
+							}
+						]
+					}
+				],
+				[
+					{
+						"type": "TD",
+						"items": [
+							"Symbols 1"
+						]
+					},
+					{
+						"type": "TD",
+						"items": [
+							{
+								"type": "CODE",
+								"text": "..."
+							},
+							" ⇒ …"
+						]
+					}
+				],
+				[
+					{
+						"type": "TD",
+						"items": [
+							"Symbols 2"
+						]
+					},
+					{
+						"type": "TD",
+						"items": [
+							{
+								"type": "CODE",
+								"text": "(c)"
+							},
+							" ⇒  ©️"
+						]
+					}
+				],
+				[
+					{
+						"type": "TD",
+						"items": [
+							"Symbols 3"
+						]
+					},
+					{
+						"type": "TD",
+						"items": [
+							{
+								"type": "CODE",
+								"text": "(TM)"
+							},
+							" ⇒ ™️"
+						]
+					}
+				],
+				[
+					{
+						"type": "TD",
+						"items": [
+							"Symbols 4"
+						]
+					},
+					{
+						"type": "TD",
+						"items": [
+							{
+								"type": "CODE",
+								"text": "(R)"
+							},
+							" ⇒ ®️"
+						]
+					}
+				],
+				[
+					{
+						"type": "TD",
+						"items": [
+							"Symbols and arrows"
+						]
+					},
+					{
+						"type": "TD",
+						"items": [
+							{
+								"type": "CODE",
+								"text": "<-- <--> --> <== <==> ==>"
+							},
+							" ← ↔ → ⇐ ⇔ ⇒"
+						]
+					}
+				]
+			]
+		},
+		{
+			"type": "HR"
+		},
+		{
+			"type": "H",
+			"lvl": 3,
+			"items": [
+				"Preformatted, code blocks and embeded objects"
+			]
+		},
+		{
+			"type": "P",
+			"items": [
+				"Preformatted:"
+			]
+		},
+		{
+			"type": "CODEBLOCK",
+			"code": "",
+			"text": "git status\ngit add\ngit commit"
+		},
+		{
+			"type": "P",
+			"items": [
+				"JS code block:"
+			]
+		},
+		{
+			"type": "CODEBLOCK",
+			"code": "js",
+			"text": "function hello()\n{\n    alert('Hello!');\n}\n// GO!\nhello();"
+		},
+		{
+			"type": "H",
+			"lvl": 4,
+			"items": [
+				"Embedded element, rendered by extension:"
+			]
+		},
+		{
+			"type": "P",
+			"items": [
+				"JSON data for extension ",
+				{
+					"type": "CODE",
+					"text": "progress-bar"
+				},
+				" (code block started with ",
+				{
+					"type": "CODE",
+					"text": "``` progress-bar"
+				},
+				"):"
+			]
+		},
+		{
+			"type": "CODEBLOCK",
+			"code": "json",
+			"text": "{ \"max\" : 200, \"value\": 98, \"label\": \"Embedded progress:\" }"
+		},
+		{
+			"type": "P",
+			"items": [
+				"Result:"
+			]
+		},
+		{
+			"type": "CODEBLOCK",
+			"code": "progress-bar",
+			"text": "{ \"max\" : 200, \"value\": 98, \"label\": \"Embedded progress:\" }"
+		},
+		{
+			"type": "H",
+			"lvl": 3,
+			"items": [
+				"Ruler"
+			]
+		},
+		{
+			"type": "HR"
+		},
+		{
+			"type": "P",
+			"items": [
+				"That's All!"
+			]
+		},
+		{
+			"type": "HR"
+		},
+		{
+			"type": "H",
+			"lvl": 2,
+			"items": [
+				"Render extension source"
+			]
+		},
+		{
+			"type": "CODEBLOCK",
+			"code": "js",
+			"text": "// Заголовки для блоков предупреждений\nconst _alertLabels = {\n    note      : '<label>[i] Информация</label>',\n    important : '<label>[!] Важно</label>',\n    warning   : '<label>[‼] Предупреждение</label>',\n};\n// Отображение встроенного объекта\nfunction _progressBar(json)\n{\n    try\n    {\n        const data = JSON.parse(json);\n        return '<p><label>'+(data.label || '')+' <progress value=\"'+data.value+'\" max=\"'+data.max+'\">'+data.value+'/'+data.max+'</progress></label></p>'\n    } catch(e)\n    {\n        return 'Progress bar FAIL: '+e.message;\n    }\n}\n// Расширения генерации HTML\nconst renderExt = {\n    // Заголовки блоков предупреждений\n    alertLabel : (alert)      => _alertLabels[alert],\n    // Значение атрибута target для ссылок\n    linkTarget : (url)        => url.url[0]!=='/' && '_blank',\n    // Упоминания\n    mention    : (el, buf)    =>\n    {\n        if (el.group!=='github' || el.id!=='ETCDema') return false;\n        buf.html('<a href=\"https://github.com/ETCDema\" target=\"_blank\" class=\"mention\"><span class=\"icon\">@</span>GitHub/ETCDema</a>');\n    },\n    // Подсветка кода\n    code       : (lang, code) =>\n    {\n        if (lang==='progress-bar') return _progressBar(code);\n        const fx        = dmSyntax[lang.toUpperCase()];\n        return fx && ('<pre>'+fx(code)+'</pre>');\n    },\n};"
+		}
+	],
+	"urls": {
+		"1": {
+			"id": "1",
+			"url": "https://en.wikipedia.org/wiki/Hobbit#Lifestyle",
+			"using": 2,
+			"width": null,
+			"height": null,
+			"title": "Hobbit lifestyles"
+		},
+		"self": {
+			"id": "self",
+			"url": "/index.html",
+			"using": 2,
+			"width": null,
+			"height": null,
+			"title": "This page title"
+		},
+		"#0": {
+			"id": "#0",
+			"url": "https://docs.github.com/en/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/basic-writing-and-formatting-syntax",
+			"using": 1,
+			"width": null,
+			"height": null,
+			"title": null
+		},
+		"#1": {
+			"id": "#1",
+			"url": "https://pages.github.com/",
+			"using": 1,
+			"width": null,
+			"height": null,
+			"title": null
+		},
+		"#2": {
+			"id": "#2",
+			"url": "https://www.markdownguide.org",
+			"using": 1,
+			"width": null,
+			"height": null,
+			"title": null
+		},
+		"#3": {
+			"id": "#3",
+			"url": "mailto:fake@example.com",
+			"using": 1,
+			"width": null,
+			"height": null,
+			"title": null
+		},
+		"#4": {
+			"id": "#4",
+			"url": "/index.html",
+			"using": 1,
+			"width": null,
+			"height": null,
+			"title": null
+		},
+		"#5": {
+			"id": "#5",
+			"url": "/index.html",
+			"using": 1,
+			"width": null,
+			"height": null,
+			"title": null
+		},
+		"#6": {
+			"id": "#6",
+			"url": "https://myoctocat.com/assets/images/base-octocat.svg",
+			"using": 1,
+			"width": "32",
+			"height": "32",
+			"title": null
+		},
+		"#7": {
+			"id": "#7",
+			"url": "https://myoctocat.com/assets/images/base-octocat.svg",
+			"using": 1,
+			"width": "128",
+			"height": null,
+			"title": null
+		},
+		"#8": {
+			"id": "#8",
+			"url": "https://pages.github.com/",
+			"using": 1,
+			"width": null,
+			"height": null,
+			"title": null
+		},
+		"#9": {
+			"id": "#9",
+			"url": "https://www.markdownguide.org",
+			"using": 1,
+			"width": null,
+			"height": null,
+			"title": null
+		},
+		"#10": {
+			"id": "#10",
+			"url": "mailto:fake@example.com",
+			"using": 1,
+			"width": null,
+			"height": null,
+			"title": null
+		},
+		"#11": {
+			"id": "#11",
+			"url": "/index.html",
+			"using": 1,
+			"width": null,
+			"height": null,
+			"title": null
+		},
+		"#12": {
+			"id": "#12",
+			"url": "/index.html",
+			"using": 1,
+			"width": null,
+			"height": null,
+			"title": null
+		},
+		"#13": {
+			"id": "#13",
+			"url": "https://myoctocat.com/assets/images/base-octocat.svg",
+			"using": 1,
+			"width": "32",
+			"height": "32",
+			"title": null
+		},
+		"#14": {
+			"id": "#14",
+			"url": "https://myoctocat.com/assets/images/base-octocat.svg",
+			"using": 1,
+			"width": "128",
+			"height": null,
+			"title": null
+		}
+	},
+	"srcLen": 8851,
+	"parseTime": "8.099999999627471ms",
+	"renderTime": "2ms",
+	"htmlLen": 16420
+}

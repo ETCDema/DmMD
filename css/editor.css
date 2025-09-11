@@ -1,0 +1,110 @@
+﻿:host {
+	width: 100%;
+	display: flex;
+	flex-direction: column;
+	align-items: stretch;
+}
+
+.dmmd-editor
+{
+	overflow: auto;
+	flex: auto;
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+}
+
+#result.layout
+{
+	outline: none;
+	width: 21cm;
+}
+
+article p.active, article h1.active, article h2.active, article h3.active
+{
+	background-color: #e2f1ff;
+	border-radius: 4px;
+}
+
+.block-tools
+{
+    position: absolute;
+    margin-left: -3em;
+    width: 3em;
+	min-width: fit-content;
+	padding: 0;
+    box-sizing: border-box;
+    cursor: default;
+	user-select: none;
+	border: 1px solid transparent;
+	border-radius: 4px;
+	background-color: #fff;
+	z-index: 1;
+}
+.block-tools .button
+{
+    width: 2em;
+    padding: .4em;
+    text-align: right;
+	font-weight: bold;
+	color: #f7630c;
+}
+
+.block-tools .menu
+{
+	display: none;
+}
+
+.block-tools .menu .cmd
+{
+	min-width: 4em;
+	padding: .4em;
+	cursor: pointer;
+}
+
+.block-tools .menu .cmd:hover
+{
+	background-color: #e2f1ff;
+}
+
+.block-tools:focus-within
+{
+	border: 1px solid #ccc;
+	box-shadow: #000 0px 2px 6px -2px;
+}
+.block-tools:focus-within .menu
+{
+	display: block;
+}
+
+.inline-tools
+{
+	display: flex;
+	border: 1px solid #ccc;
+	border-top: none;
+	box-shadow: #000 0px 2px 4px -2px;
+	border-radius: 0 0 4px 4px;
+	background-color: #fff;
+	z-index: 2;
+	box-sizing: border-box;
+	padding: 4px;
+	user-select: none;
+	position: sticky;
+    top: 0;
+}
+
+.inline-tools .cmd
+{
+	min-width: 2em;
+	padding: .4em .2em .3em .2em;
+	cursor: pointer;
+	border: 1px solid #ccc;
+	border-radius: 4px;
+	text-align: center;
+}
+
+.inline-tools .cmd:hover
+{
+	background-color: #e2f1ff;
+}
