@@ -338,6 +338,8 @@
 		#collapsed = true;
 		#inside = false;
 		#commands = {};
+		#textTrackers = [];
+		#textProcessing;
 		#keys = {};
 		#usedKeys = {};
 		#getSelectionFx;
@@ -395,6 +397,8 @@
 				this.#blockTools.lastElementChild.appendChild(_buildCmd(cmd.id, cmd.text));
 			else if (cmd.inline)
 				this.#inlineTools.appendChild(_buildCmd(cmd.id, cmd.text));
+
+			if (cmd.startMarker) this.#textTrackers.push(cmd);
 		}
 
 		trackCursor()
@@ -405,11 +409,11 @@
 			{
 				if (!this.#trackScheduled) return;
 				this.#trackScheduled	= false;
-				this.doTrackCursor();
+				this.trackCursorSync();
 			});
 		}
 
-		doTrackCursor()
+		trackCursorSync()
 		{
 			// Пробуем получить что выделено
 			const sel			= this.#getSelectionFx();
@@ -481,6 +485,51 @@
 			if (command) command.tryExec(this, ev) && this.trackCursor();// else console.log('No command for ', key);
 		}
 
+		trackTextSync()
+		{
+			if (this.#textProcessing) return;
+
+			// Сначала определим где курсор и у нас не выделение
+			this.trackCursorSync();
+			if (!this.#collapsed || !this.#textTrackers.length) return;
+
+			// Ищем первый текстовой элемент в блоке и смотрим на нем ли курсор
+			let sel				= this.#getSelectionFx(); if (!sel) return;
+			let el				= this.#tryGetFirstText(this.#block); if (!el || !sel.containsNode(el, true)) return;
+
+			// Теперь иеребираем все трекеры текста и ищем кто сможет
+			const text			= el.nodeValue;
+			const trackers		= this.#textTrackers;
+			for (let i=0; i<trackers.length; i++)
+			{
+				const tracker	= trackers[i];
+				if (tracker.startMarker.test(text))
+				{
+					// Нашли обработчик - запустим его
+					this.#textProcessing		= true;
+					if (tracker.tryExec(this, null))
+					{
+						// Обработчик у нас может все снести - получаем еще раз выделение, определяем где мы и ищем опять первый текст
+						sel		= this.#getSelectionFx();
+						if (sel)
+						{
+							this.trackCursorSync();
+							el	= this.#tryGetFirstText(this.#block);
+							if (el && sel.containsNode(el, true))
+							{
+								// Убираем найденный текст, проверяем блок и где опять мы оказались
+								el.nodeValue	= text.replace(tracker.startMarker, '');
+								this.fixEmpty(this.#block);
+								this.trackCursor();
+							}
+						}
+					}
+					this.#textProcessing		= false;
+					return;
+				}
+			}
+		}
+
 		withSelection(fx)
 		{
 			const sel			= this.#getSelectionFx();
@@ -538,6 +587,12 @@
 				block.replaceChildren(br);
 				if (isRoot) this.#getSelectionFx().setPosition(br);
 			}
+		}
+
+		#tryGetFirstText(el)
+		{
+			while (el && el.nodeType!==3) el = el.firstChild;
+			return (el && el.nodeValue) ? el : null;
 		}
 
 		#setBlock(block, inside)
@@ -637,7 +692,7 @@
 			layout.addEventListener('keydown',	(ev) => { clearTimeout(tid); this.#context.trackCursor(); this.#context.tryKey(ev); });
 			layout.addEventListener('mouseup',	(ev) => { clearTimeout(tid); this.#context.trackCursor(); });
 			layout.addEventListener('keyup',	(ev) => { clearTimeout(tid); this.#context.trackCursor(); _stop(ev); });
-			layout.addEventListener('input',	(ev) => { clearTimeout(tid); this.#context.trackCursor(); });
+			layout.addEventListener('input',	(ev) => { clearTimeout(tid); this.#context.trackTextSync(); });
 
 			blockTools .addEventListener('click', (ev) => this.#tryCmd(ev))
 			inlineTools.addEventListener('click', (ev) => this.#tryCmd(ev))

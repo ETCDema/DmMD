@@ -19,11 +19,12 @@
 	{
 		#tag;
 
-		constructor(id, text, tag)
+		constructor(id, text, tag, startMarker)
 		{
 			this.id				= id;
 			this.text			= text;
 			this.#tag			= tag;
+			this.startMarker	= startMarker;
 			this.block			= true;
 			if (tag[0]==='H') this.hotKey = 'Ctrl+Digit'+tag[1];
 		}
@@ -71,9 +72,9 @@
 		addBuiltinBlocks: (editor) =>
 		{
 			editor.addCommands(
-				new BlockTypeCmd('set-h1', 'Заголовок 1', 'H1'),
-				new BlockTypeCmd('set-h2', 'Заголовок 2', 'H2'),
-				new BlockTypeCmd('set-h3', 'Заголовок 3', 'H3'),
+				new BlockTypeCmd('set-h1', 'Заголовок 1', 'H1', /^#\s/),
+				new BlockTypeCmd('set-h2', 'Заголовок 2', 'H2', /^##\s/),
+				new BlockTypeCmd('set-h3', 'Заголовок 3', 'H3', /^###\s/),
 				new BlockTypeCmd('set-p',  '¶ Абзац',     'P' )
 			);
 
