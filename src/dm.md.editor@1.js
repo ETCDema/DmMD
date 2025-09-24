@@ -385,12 +385,17 @@
 			if (!cmd || !cmd.id) throw new Error('Context.addCommand('+cmd+') FAIL: cmd.id is null');
 			if (this.#commands[cmd.id]) throw new Error('Context.addCommand('+cmd+') FAIL: command with same cmd.id exists');
 			const key			= cmd.hotKey;
-			if (key && this.#keys[key]) throw new Error('Context.addCommand('+cmd+') FAIL: command with same cmd.hotKey exists');
+			let keyCmd			= cmd;
+			if (key && this.#keys[key])
+				keyCmd			= {
+					next		: this.#keys[key],
+					tryExec		: function (ctx, ev) { return cmd.tryExec(ctx, ev) || this.next.tryExec(ctx, ev); }
+				};
 
 			this.#commands[cmd.id]		= cmd;
 			if (key)
 			{
-				this.#keys[key]	= cmd;
+				this.#keys[key]			= keyCmd;
 				this.#usedKeys[key.split('+').pop()] = true;
 			}
 			if (cmd.block)
@@ -408,7 +413,7 @@
 
 		trackCursor()
 		{
-			if (this.#trackScheduled) return;
+			if (this.#trackScheduled) return true;
 			this.#trackScheduled		= true;
 			requestAnimationFrame(() =>
 			{
@@ -416,6 +421,7 @@
 				this.#trackScheduled	= false;
 				this.trackCursorSync();
 			});
+			return true;
 		}
 
 		trackCursorSync()
@@ -470,9 +476,10 @@
 		{
 			const command		= this.#commands[cmd];
 			if (command)
-				command.tryExec(this, data) && this.trackCursor();
+				return command.tryExec(this, data) && this.trackCursor();
 			else
 				console.error('Context.exec (', cmd, ') FAIL: unknown command');
+			return false;
 		}
 
 		tryKey(ev)
@@ -513,7 +520,7 @@
 				{
 					// Нашли обработчик - запустим его
 					this.#textProcessing		= true;
-					if (tracker.tryExec(this, null))
+					if (tracker.tryExec(this, text))
 					{
 						// Обработчик у нас может все снести - получаем еще раз выделение, определяем где мы и ищем опять первый текст
 						sel		= this.#getSelectionFx();

@@ -13,6 +13,19 @@
 	'use strict';
 
 	/**
+	 * Команда показа меню блока
+	 */
+	class BlockMenu
+	{
+		id						= 'block-menu';
+		hotKey					= 'Ctrl+Space';
+		tryExec(ctx)
+		{
+			ctx.blockMenu();
+		}
+	}
+
+	/**
 	 * Команда изменения блока: H1..3, P
 	 */
 	class BlockTypeCmd
@@ -41,6 +54,59 @@
 	}
 
 	/**
+	 * Команда изменения блока H3->H2->H1->P
+	 */
+	class TryDecHeading
+	{
+		id						= 'dec-heading';
+		hotKey					= '*+Backspace';
+		tryExec(ctx, ev)
+		{
+			const block			= ctx.block;
+			if (!ctx.isCollapsed || !block) return false;
+			return ctx.withSelection(sel =>
+			{
+				if (sel.atStartOf(block, sel.start))
+				{
+					switch (block.tagName)
+					{
+						case 'H1': return ctx.tryExec('set-p')  && _tryStop(ev);
+						case 'H2': return ctx.tryExec('set-h1') && _tryStop(ev);
+						case 'H3': return ctx.tryExec('set-h2') && _tryStop(ev);
+					}
+				}
+				return false;
+			}) || false;
+		}
+	}
+
+	/**
+	 * Команда изменения блока P->H1->H2->H3
+	 */
+	class TryIncHeading
+	{
+		id						= 'inc-heading';
+		startMarker				= /^(#{1,3})\s/;
+		#incTo					= {
+			'P+#'				: 'set-h1',
+			'P+##'				: 'set-h2',
+			'P+###'				: 'set-h3',
+			'H1+#'				: 'set-h2',
+			'H1+##'				: 'set-h3',
+			'H2+#'				: 'set-h3',
+		};
+		tryExec(ctx, text)
+		{
+			const block			= ctx.block;
+			if (!ctx.isCollapsed || !block) return false;
+
+			const key			= block.tagName+'+'+this.startMarker.exec(text)[1];
+			const cmd			= this.#incTo[key];
+			return cmd && ctx.tryExec(cmd) || false;
+		}
+	}
+
+	/**
 	 * Команда изменения текста: B/I/U/MARK etc
 	 */
 	class TextCmd
@@ -58,30 +124,13 @@
 
 		tryExec(ctx, ev)
 		{
-			if (ctx.isCollapsed) return;
+			if (ctx.isCollapsed) return false;
 			ctx.withSelection((sel) =>
 			{
 				console.log(sel);
 			});
 
-			if (ev)
-			{
-				ev.preventDefault();
-				ev.stopPropagation();
-			}
-		}
-	}
-
-	/**
-	 * Команда показа меню блока
-	 */
-	class BlockMenu
-	{
-		id						= 'block-menu';
-		hotKey					= 'Ctrl+Space';
-		tryExec(ctx)
-		{
-			ctx.blockMenu();
+			return _tryStop(ev);
 		}
 	}
 
@@ -89,15 +138,19 @@
 		BlockMenu:		BlockMenu,
 		BlockTypeCmd:	BlockTypeCmd,
 		TextCmd:		TextCmd,
+		TryDecHeading:	TryDecHeading,
+		TryIncHeading:	TryIncHeading,
 
 		addBuiltinBlocks: (editor) =>
 		{
 			editor.addCommands(
 				new BlockMenu(),
-				new BlockTypeCmd('set-h1', 'Заголовок 1', 'H1', /^#\s/),
-				new BlockTypeCmd('set-h2', 'Заголовок 2', 'H2', /^##\s/),
-				new BlockTypeCmd('set-h3', 'Заголовок 3', 'H3', /^###\s/),
+				new BlockTypeCmd('set-h1', 'Заголовок 1', 'H1'),
+				new BlockTypeCmd('set-h2', 'Заголовок 2', 'H2'),
+				new BlockTypeCmd('set-h3', 'Заголовок 3', 'H3'),
 				new BlockTypeCmd('set-p',  '¶ Абзац',     'P' ),
+				new TryIncHeading(),
+				new TryDecHeading(),
 			);
 		},
 
@@ -109,4 +162,14 @@
 			);
 		},
 	};
+
+	function _tryStop(ev)
+	{
+		if (ev && ev.stopPropagation)
+		{
+			ev.stopPropagation();
+			ev.preventDefault();
+		}
+		return true;
+	}
 });
