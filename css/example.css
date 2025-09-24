@@ -143,12 +143,14 @@ main>section
 }
 #result h1
 {
+	padding-top: .3em;
 	padding-bottom: .3em;
     font-size: 2em;
     border-bottom: 1px solid #ccc;
 }
 #result h2
 {
+	padding-top: .3em;
 	padding-bottom: .3em;
 	font-size: 1.5em;
     border-bottom: 1px solid #ccc;

@@ -394,11 +394,16 @@
 				this.#usedKeys[key.split('+').pop()] = true;
 			}
 			if (cmd.block)
-				this.#blockTools.lastElementChild.appendChild(_buildCmd(cmd.id, cmd.text));
+				this.#blockTools.lastElementChild.appendChild(_buildCmd(cmd.id, cmd.text, cmd.hotKey));
 			else if (cmd.inline)
-				this.#inlineTools.appendChild(_buildCmd(cmd.id, cmd.text));
+				this.#inlineTools.appendChild(_buildCmd(cmd.id, cmd.text, cmd.hotKey));
 
 			if (cmd.startMarker) this.#textTrackers.push(cmd);
+		}
+
+		blockMenu()
+		{
+			this.#blockTools.focus();
 		}
 
 		trackCursor()
@@ -472,6 +477,7 @@
 
 		tryKey(ev)
 		{
+			//console.log(ev);
 			if (!this.#usedKeys[ev.code]) return;
 
 			let key				= [];
@@ -679,7 +685,7 @@
 			shadow.appendChild(styleMD);
 			shadow.appendChild(wrapper);
 
-			_buildTools(blockTools);
+			_buildTools(blockTools, layout);
 
 			this.#layout		= layout;
 			this.#inlineTools	= inlineTools;
@@ -752,7 +758,7 @@
 
 	customElements.define("dmmd-editor", DmMDEditor);
 
-	const _blockTags			= { 'P' : '¶', 'H1': 'H1', 'H2': 'H2', 'H3': 'H3' };
+	const _blockTags			= { 'P' : '¶', 'H1': '#', 'H2': '##', 'H3': '###' };
 
 	function _findBlock(el)
 	{
@@ -793,24 +799,70 @@
 		return article;
 	}
 
-	function _buildCmd(cmd, txt)
+	function _buildCmd(cmd, txt, hotKey)
 	{
 		const el				= document.createElement("div");
 		el.setAttribute("class", "cmd");
 		el.dataset.editorCmd	= cmd;
 		el.innerText			= txt;
+		
+		const hint				= document.createElement("div");
+		hint.setAttribute("class", "desc");
+		hint.dataset.editorCmd	= cmd;
+		el.appendChild(hint);
+		if (hotKey)
+			hint.innerText		= hotKey;
+		else
+			hint.innerHTML		= '&nbsp;';
 		return el;
 	}
 
-	function _buildTools(tools)
+	function _initBlockTools(tools, menu, layout)
+	{
+		let current				= -1;
+		tools.addEventListener('focus',     function() { current = -1; _showSelectedItem(menu, current); });
+		tools.addEventListener('mouseover', function() { current = -1; _showSelectedItem(menu, current); });
+		tools.addEventListener('keydown', function(ev)
+		{
+			switch(ev.code)
+			{
+				case 'Escape':    layout.focus(); break;
+				case 'Space':
+				case 'Enter':     _execSelectedItem(menu.children[current]); break;
+				case 'ArrowUp':   current--; if (current<0) current = menu.children.length-1; _showSelectedItem(menu, current); break;
+				case 'ArrowDown': current++; if (menu.children.length<=current) current = 0;  _showSelectedItem(menu, current); break;
+			}
+			ev.preventDefault();
+			ev.stopPropagation();
+		});
+	}
+
+	function _showSelectedItem(menu, current)
+	{
+		const old				= menu.querySelector('.selected');
+		if (old) old.classList.remove('selected');
+
+		const curr				= menu.children[current];
+		if (curr) curr.classList.add('selected');
+	}
+
+	function _execSelectedItem(item)
+	{
+		if (item) item.click();
+	}
+
+	function _buildTools(tools, layout)
 	{
 		const menu				= document.createElement("div");
 		menu.setAttribute("class", "menu");
 
 		const button			= document.createElement("div");
 		button.setAttribute("class", "button");
+		button.title			= 'Ctrl+Пробел';
 		tools.appendChild(button);
 		tools.appendChild(menu);
+
+		_initBlockTools(tools, menu, layout);
 	}
 
 	function _getNodesLength(nodes)
