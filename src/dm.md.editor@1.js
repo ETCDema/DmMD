@@ -341,6 +341,7 @@
 		#keys = {};
 		#usedKeys = {};
 		#getSelectionFx;
+		#trackScheduled;
 
 		isEmpty = _isEmpty;
 
@@ -366,8 +367,15 @@
 		setDOMRoot(domRoot)
 		{
 			this.#domRoot		= domRoot;
+			this.cursorToStart();
+		}
+
+		cursorToStart()
+		{
+			this.#domRoot.parentElement.focus();
 			const sel			= this.#getSelectionFx();
-			sel.setPosition(domRoot.firstElementChild);
+			sel.setPosition(this.#domRoot.firstElementChild);
+			this.trackCursor();
 		}
 
 		addCommand(cmd)
@@ -390,6 +398,18 @@
 		}
 
 		trackCursor()
+		{
+			if (this.#trackScheduled) return;
+			this.#trackScheduled		= true;
+			requestAnimationFrame(() =>
+			{
+				if (!this.#trackScheduled) return;
+				this.#trackScheduled	= false;
+				this.doTrackCursor();
+			});
+		}
+
+		doTrackCursor()
 		{
 			// Пробуем получить что выделено
 			const sel			= this.#getSelectionFx();
@@ -531,7 +551,7 @@
 
 			if (!!block && inside)
 			{
-				this.#blockTools.firstChild.innerText = block.tagName || '*';
+				_setIcon(block.tagName, this.#blockTools.firstChild);
 				block.insertAdjacentElement('beforebegin', this.#blockTools);
 				block.classList.add('active');
 				_ensurePosition(this.#blockTools, block);
@@ -563,14 +583,18 @@
 			// Create a shadow root
 			const shadow 		= this.attachShadow({ mode: "open" });
 
+			const partsReady	= { editorCss: false, mdCss: false };
+
 			// Create editor CSS
 			const style 		= document.createElement("link");
 			style.setAttribute("href", "css/editor.css");
 			style.setAttribute("rel", "stylesheet");
+			style.onload		= () => { this.#onPartsReady(partsReady, 'editorCss'); };
 
 			const styleMD 		= document.createElement("link");
 			styleMD.setAttribute("href", "css/example.css");
 			styleMD.setAttribute("rel", "stylesheet");
+			styleMD.onload		= () => { this.#onPartsReady(partsReady, 'mdCss'); };
 
 			// Create main element
 			const wrapper 		= document.createElement("div");
@@ -581,6 +605,7 @@
 			layout.setAttribute("id", "result");
 			layout.setAttribute("class", "layout");
 			layout.setAttribute("contenteditable", "true");
+			layout.style.display= 'none';
 
 			const blockTools	= document.createElement("div");
 			blockTools.setAttribute("class", "block-tools");
@@ -655,6 +680,14 @@
 			return this;
 		}
 
+		#onPartsReady(partsReady, part)
+		{
+			partsReady[part]	= true;
+			if (Object.values(partsReady).some(p => !p)) return;
+			this.#layout.style.display	= null;
+			this.#context.cursorToStart();
+		}
+
 		#tryCmd(ev)
 		{
 			const cmd			= ev.srcElement.dataset.editorCmd;
@@ -664,16 +697,21 @@
 
 	customElements.define("dmmd-editor", DmMDEditor);
 
-	const _blockTags			= [ 'P', 'H1', 'H2', 'H3' ];
+	const _blockTags			= { 'P' : '¶', 'H1': 'H1', 'H2': 'H2', 'H3': 'H3' };
 
 	function _findBlock(el)
 	{
 		while(el)
 		{
-			if (-1<_blockTags.indexOf(el.tagName)) return el;
+			if (_blockTags[el.tagName]) return el;
 			el					= el.parentNode;
 		}
 		return null;
+	}
+
+	function _setIcon(block, dst)
+	{
+		dst.innerText			= _blockTags[block] || '✳️';
 	}
 
 	function _ensurePosition(el, block)
