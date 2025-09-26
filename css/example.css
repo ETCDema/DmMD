@@ -134,28 +134,26 @@ main>section
     line-height: 1.25;
     word-wrap: break-word;
 }
-#result h1, #result h2, #result h3, #result h4, #result h5
+#result h1, #result h2, #result h3, #result h4, #result h5, #result p.h1, #result p.h2, #result p.h3, #result p.h4, #result p.h5
 {
+	padding-top: .3em;
+	padding-bottom: .3em;
 	margin-top: 24px;
     margin-bottom: 16px;	
     line-height: 1.25;
 	font-weight: 600;
 }
-#result h1
+#result h1, #result p.h1
 {
-	padding-top: .3em;
-	padding-bottom: .3em;
     font-size: 2em;
     border-bottom: 1px solid #ccc;
 }
-#result h2
+#result h2, #result p.h2
 {
-	padding-top: .3em;
-	padding-bottom: .3em;
 	font-size: 1.5em;
     border-bottom: 1px solid #ccc;
 }
-#result h3
+#result h3, #result p.h3
 {
 	font-size: 1.25em;
 }

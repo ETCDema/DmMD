@@ -74,9 +74,17 @@
 
 	function heading(el, buf, urls, ext)
 	{
-		buf.html('<h', el.lvl, '>');
-		el.items && el.items.forEach(buf.el);
-		buf.html('</h', el.lvl, '>');
+		if (!!ext.headingTags)
+		{
+			buf.html('<h', el.lvl, '>');
+			el.items && el.items.forEach(buf.el);
+			buf.html('</h', el.lvl, '>');
+		} else
+		{
+			buf.html('<p class="h', el.lvl, '" role="heading" aria-level="', el.lvl, '">');
+			el.items && el.items.forEach(buf.el);
+			buf.html('</p>');
+		}
 	}
 
 	function list(el, buf, urls, ext)

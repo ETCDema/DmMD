@@ -31,30 +31,43 @@
 	class BlockTypeCmd
 	{
 		#tag;
+		#isP;
 
 		constructor(id, text, tag, startMarker)
 		{
 			this.id				= id;
 			this.text			= text;
 			this.#tag			= tag;
+			this.#isP			= tag==='P';
 			this.startMarker	= startMarker;
 			this.block			= true;
-			if (tag[0]==='H') this.hotKey = 'Ctrl+Digit'+tag[1];
+			if (tag[0]==='h') this.hotKey = 'Alt+'+tag[1];
 		}
 
 		tryExec(ctx)
 		{
 			const block			= ctx.block;
 			if (!block) return false;
-			if (block.tagName===this.#tag)
-				return this.#tag==='P' ? false : document.execCommand('formatBlock', false, 'P');
-			else
-				return document.execCommand('formatBlock', false, this.#tag);
+			const classes		= block.classList;
+			const isOn			= classes.contains(this.#tag);
+
+			classes.remove('h1', 'h2', 'h3');
+			if (this.#isP || isOn)
+			{
+				block.role		= null;
+				block.ariaLevel	= null;
+			} else
+			{
+				classes.add(this.#tag);
+				block.role		= 'heading';
+				block.ariaLevel	= this.#tag[1];
+			}
+			return true;
 		}
 	}
 
 	/**
-	 * Команда изменения блока H3->H2->H1->P
+	 * Команда изменения блока h3->h2->h1->P
 	 */
 	class TryDecHeading
 	{
@@ -66,13 +79,13 @@
 			if (!ctx.isCollapsed || !block) return false;
 			return ctx.withSelection(sel =>
 			{
-				if (sel.atStartOf(block, sel.start))
+				if (sel.atStartOf(block, sel.start) && block.role==='heading')
 				{
-					switch (block.tagName)
+					switch (block.ariaLevel)
 					{
-						case 'H1': return ctx.tryExec('set-p')  && _tryStop(ev);
-						case 'H2': return ctx.tryExec('set-h1') && _tryStop(ev);
-						case 'H3': return ctx.tryExec('set-h2') && _tryStop(ev);
+						case '1': return ctx.tryExec('set-p')  && _tryStop(ev);
+						case '2': return ctx.tryExec('set-h1') && _tryStop(ev);
+						case '3': return ctx.tryExec('set-h2') && _tryStop(ev);
 					}
 				}
 				return false;
@@ -81,7 +94,7 @@
 	}
 
 	/**
-	 * Команда изменения блока P->H1->H2->H3
+	 * Команда изменения блока P->h1->h2->h3
 	 */
 	class TryIncHeading
 	{
@@ -100,7 +113,8 @@
 			const block			= ctx.block;
 			if (!ctx.isCollapsed || !block) return false;
 
-			const key			= block.tagName+'+'+this.startMarker.exec(text)[1];
+			const key			= (block.role==='heading' && ('H'+block.ariaLevel) || 'P')
+								+'+'+this.startMarker.exec(text)[1];
 			const cmd			= this.#incTo[key];
 			return cmd && ctx.tryExec(cmd) || false;
 		}
@@ -145,9 +159,9 @@
 		{
 			editor.addCommands(
 				new BlockMenu(),
-				new BlockTypeCmd('set-h1', 'Заголовок 1', 'H1'),
-				new BlockTypeCmd('set-h2', 'Заголовок 2', 'H2'),
-				new BlockTypeCmd('set-h3', 'Заголовок 3', 'H3'),
+				new BlockTypeCmd('set-h1', 'Заголовок 1', 'h1'),
+				new BlockTypeCmd('set-h2', 'Заголовок 2', 'h2'),
+				new BlockTypeCmd('set-h3', 'Заголовок 3', 'h3'),
 				new BlockTypeCmd('set-p',  '¶ Абзац',     'P' ),
 				new TryIncHeading(),
 				new TryDecHeading(),

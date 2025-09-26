@@ -41,6 +41,7 @@ article p.active, article h1.active, article h2.active, article h3.active
 	border-radius: 4px;
 	background-color: #fff;
 	z-index: 1;
+	outline: none;
 }
 .block-tools .button
 {

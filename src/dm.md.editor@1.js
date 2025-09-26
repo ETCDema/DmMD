@@ -216,6 +216,11 @@
 			let el				= block;
 			while(el)
 			{
+				while (el.nodeType===3 && !el.nodeValue && el!==waiting)
+				{
+					el			= el.previousSibling;
+					if (!el) return false;
+				}
 				if (el===waiting) return end.o===(el.nodeType===3 ? el.nodeValue.length : _getNodesLength(el.childNodes));
 				el				= el.lastChild;
 			}
@@ -485,16 +490,16 @@
 		tryKey(ev)
 		{
 			//console.log(ev);
-			if (!this.#usedKeys[ev.code]) return;
+			if (!this.#usedKeys[ev.code] && !this.#usedKeys[ev.key]) return;
 
 			let key				= [];
 			if (ev.ctrlKey)  key.push('Ctrl');
 			if (ev.altKey)   key.push('Alt');
 			if (ev.shiftKey) key.push('Shift');
-			key.push(ev.code);
-			key					= key.join('+');
+			key					= 0<key.length ? key.join('+')+'+' : '';
 
-			const command		= this.#keys[key] || this.#keys['*+'+ev.code];
+			const command		=  this.#keys[key+ev.code]  || this.#keys[key+ev.key]
+								|| this.#keys['*+'+ev.code] || this.#keys['*+'+ev.key];
 			if (command) command.tryExec(this, ev) && this.trackCursor();// else console.log('No command for ', key);
 		}
 
@@ -619,7 +624,6 @@
 
 			if (!!block && inside)
 			{
-				_setIcon(block.tagName, this.#blockTools.firstChild);
 				block.insertAdjacentElement('beforebegin', this.#blockTools);
 				block.classList.add('active');
 				_ensurePosition(this.#blockTools, block);
@@ -637,6 +641,9 @@
 		#layout;
 		#inlineTools;
 		#renderFx;
+		#renderExt				= {
+			headingTags			: false,
+		};
 		#context;
 
 		constructor()
@@ -741,7 +748,7 @@
 
 			// Сносим ВСЕ!
 			const parser		= document.createElement('section');
-			parser.innerHTML	= this.#renderFx(dom);
+			parser.innerHTML	= this.#renderFx(dom, this.#renderExt);
 			const article		= parser.firstElementChild;
 			this.#layout.replaceChildren(this.#inlineTools, article);
 			this.#context.setDOMRoot(article);
@@ -779,7 +786,9 @@
 
 	function _setIcon(block, dst)
 	{
-		dst.innerText			= _blockTags[block] || '✳️';
+		dst.innerText			= block.role==='heading' && _blockTags['H'+block.ariaLevel]
+								|| _blockTags[block.tagName]
+								|| '✳️';
 	}
 
 	function _ensurePosition(el, block)
@@ -794,6 +803,8 @@
 		const delta				= Math.round(blockY-elY);
 		el.style.marginTop		= delta+'px';
 		el.dataset.lastDelta	= delta;
+
+		_setIcon(block, el.firstChild);
 	}
 
 	function _initEmptyRoot()
