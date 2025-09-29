@@ -4,7 +4,9 @@
 		<link href="css/example.css" rel="stylesheet">
 		<!-- Подключение скриптов для разработки -->
 		<script src="src/dm.md.editor@1.js"></script>
-		<script src="src/dm.md.editor.cmd@1.js"></script>
+		<script src="src/dm.md.editor.core@1.js"></script>
+		<script src="src/dm.md.editor.blocks@1.js"></script>
+		<script src="src/dm.md.editor.inline@1.js"></script>
 		<script src="src/dm.md.render.html@1.js"></script>
 
 		<!-- Подключение минифицированных скриптов -->
@@ -79,8 +81,9 @@
 
 				const _editor	= document.getElementById('editor');
 				_editor.useRender((dom) => DmMD.HTML.render(dom));
-				DmMD.editorCmd.addBuiltinBlocks(_editor);
-				DmMD.editorCmd.addBuiltinInline(_editor);
+				DmMD.editor.core.addCore(_editor);
+				DmMD.editor.blocks.addBuiltin(_editor);
+				DmMD.editor.inline.addBuiltin(_editor);
 				_editor.setDOM(_docDOM);
 			})();
 		</script>

@@ -7,23 +7,10 @@
 	typeof exports === 'object' && typeof module !== 'undefined' ? module.exports = factory()
 	: typeof define === 'function' && define.amd				 ? define(factory)
 	: (global = typeof globalThis !== 'undefined'				 ? globalThis 
-	: global || self, (global.DmMD || (global.DmMD = {})).editorCmd = factory());
+	: global || self, __buildDmMD(global, 'DmMD',  'editor', 'blocks', factory()));
 })(this, function ()
 {
 	'use strict';
-
-	/**
-	 * Команда показа меню блока
-	 */
-	class BlockMenu
-	{
-		id						= 'block-menu';
-		hotKey					= 'Ctrl+Space';
-		tryExec(ctx)
-		{
-			ctx.blockMenu();
-		}
-	}
 
 	/**
 	 * Команда изменения блока: H1..3, P
@@ -120,59 +107,20 @@
 		}
 	}
 
-	/**
-	 * Команда изменения текста: B/I/U/MARK etc
-	 */
-	class TextCmd
-	{
-		#tag;
-
-		constructor(id, text, tag, hotKey)
-		{
-			this.id				= id;
-			this.text			= text;
-			this.#tag			= tag;
-			this.inline			= true;
-			this.hotKey			= hotKey;
-		}
-
-		tryExec(ctx, ev)
-		{
-			if (ctx.isCollapsed) return false;
-			ctx.withSelection((sel) =>
-			{
-				console.log(sel);
-			});
-
-			return _tryStop(ev);
-		}
-	}
-
 	return {
-		BlockMenu:		BlockMenu,
 		BlockTypeCmd:	BlockTypeCmd,
-		TextCmd:		TextCmd,
 		TryDecHeading:	TryDecHeading,
 		TryIncHeading:	TryIncHeading,
 
-		addBuiltinBlocks: (editor) =>
+		addBuiltin: (editor) =>
 		{
 			editor.addCommands(
-				new BlockMenu(),
 				new BlockTypeCmd('set-h1', 'Заголовок 1', 'h1'),
 				new BlockTypeCmd('set-h2', 'Заголовок 2', 'h2'),
 				new BlockTypeCmd('set-h3', 'Заголовок 3', 'h3'),
 				new BlockTypeCmd('set-p',  '¶ Абзац',     'P' ),
 				new TryIncHeading(),
 				new TryDecHeading(),
-			);
-		},
-
-		addBuiltinInline: (editor) =>
-		{
-			editor.addCommands(
-				new TextCmd('toggle-b', 'B', 'B', 'Ctrl+KeyB'),
-				new TextCmd('toggle-i', 'I', 'I', 'Ctrl+KeyI'),
 			);
 		},
 	};
@@ -187,3 +135,9 @@
 		return true;
 	}
 });
+function __buildDmMD(dst, ...path)
+{
+	const v 					= path.pop();
+	Object.assign(path.reduce((r, p) => (r[p] || (r[p]={})), dst), v);
+	return v;
+}
