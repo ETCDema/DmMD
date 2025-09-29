@@ -12,6 +12,9 @@
 {
 	'use strict';
 
+	/**
+	 * Контекст для работы с выделенными объектами
+	 */
 	class ContextSelection
 	{
 		#ctx;
@@ -29,10 +32,21 @@
 			this.#collapsed		= sel.isCollapsed;
 		}
 
+		/** Признак режима курсора */
 		get collapsed()  		{ return this.#collapsed; }
+
+		/** Точка начала выделения на момент создания контекста выделения */
 		get start() 			{ return this.#start; }
+		
+		/** Точка конца выделения на момент создания контекста выделения */
 		get end()   			{ return this.#end; }
 
+		/**
+		 * Проверить нахождения точки старта или указанной позиции в начале указанного блока
+		 * @param {*} block 
+		 * @param {*} pos 
+		 * @returns 
+		 */
 		atStartOf(block, pos)
 		{
 			const start			= pos || this.#getStart(this.#sel);
@@ -48,6 +62,12 @@
 			return false;
 		}
 
+		/**
+		 * Проверить нахождения точки конца или указанной позиции в конце указанного блока
+		 * @param {*} block 
+		 * @param {*} pos 
+		 * @returns 
+		 */
 		atEndOf(block, pos)
 		{
 			const end			= pos || this.#getEnd(this.#sel);
@@ -68,6 +88,11 @@
 			return false;
 		}
 
+		/**
+		 * Получить предыдущий блок
+		 * @param {*} block 
+		 * @returns 
+		 */
 		getPrevBlock(block)
 		{
 			let prev			= block.previousElementSibling;
@@ -75,6 +100,11 @@
 			return prev;
 		}
 
+		/**
+		 * Получить следующий блок
+		 * @param {*} block 
+		 * @returns 
+		 */
 		getNextBlock(block)
 		{
 			let next			= block.nextElementSibling;
@@ -82,6 +112,10 @@
 			return next;
 		}
 
+		/**
+		 * Выделить указанный элемент
+		 * @param {*} el 
+		 */
 		select(el)
 		{
 			const sel			= this.#sel;
@@ -91,30 +125,38 @@
 			sel.addRange(range);
 		}
 
+		/**
+		 * Выделить указанный блок
+		 * @param {*} block 
+		 * @param {*} mode режим выделения: 'toEnd' - от старта текущего выделения до конца, 'toStart' - от конца текущего выделения до начала, остальные значения - весь блок
+		 */
 		selectBlock(block, mode)
 		{
 			const sel			= this.#sel;
 
 			if (mode==='toEnd')
 			{
-				const startN	= sel.anchorNode;
-				const startO	= sel.anchorOffset;
-
+				const start		= this.#getStart(sel);
 				sel.selectAllChildren(block);
-				sel.setBaseAndExtent(startN, startO, sel.focusNode, sel.focusOffset);
+				sel.setBaseAndExtent(start.n, start.o, sel.focusNode, sel.focusOffset);
 			} else if (mode==='toStart')
 			{
-				const endN		= sel.focusNode;
-				const endO		= sel.focusOffset;
-
+				const end		= this.#getEnd(sel);
 				sel.selectAllChildren(block);
-				sel.setBaseAndExtent(sel.anchorNode, sel.anchorOffset, endN, endO);
+				sel.setBaseAndExtent(sel.anchorNode, sel.anchorOffset, end.n, end.o);
 			} else
 			{
 				sel.selectAllChildren(block);
 			}
 		}
 
+		/**
+		 * Выделить часть блока
+		 * @param {*} block 
+		 * @param {*} start откуда выделять, если находится за пределами блока, то будет выделяться с начала
+		 * @param {*} end конец выделения, если находится за пределами блока, то будет выделяться до конца блока
+		 * @returns 
+		 */
 		selectBlockPart(block, start, end)
 		{
 			const fromStart		= !block.contains(start.n) || this.atStartOf(block, start);
@@ -129,18 +171,28 @@
 			return false;
 		}
 
+		/**
+		 * Свернуть выделение к началу
+		 */
 		ToStart()
 		{
 			const sel			= this.#sel;
 			sel.collapseToStart();
 		}
 
+		/**
+		 * Свернуть выделение к концу
+		 */
 		ToEnd()
 		{
 			const sel			= this.#sel;
 			sel.collapseToEnd();
 		}
 
+		/**
+		 * Вырезать и вернуть выделенный фрагмент
+		 * @returns 
+		 */
 		extractFragment()
 		{
 			const sel			= this.#sel;
@@ -148,6 +200,14 @@
 			return fragment && 0<fragment.childNodes.length && !_singleEmptyText(fragment.childNodes[0]) ? fragment : null;
 		}
 
+		/**
+		 * Создать новый блок
+		 * @param {*} tag 
+		 * @param {*} content Содержимое блока
+		 * @param {*} existBlock Точка вставки
+		 * @param {*} before перед (true) или после (false) точки вставки
+		 * @returns Созданный блок
+		 */
 		createBlock(tag, content, existBlock, before)
 		{
 			const block			= document.createElement(tag);
@@ -175,6 +235,9 @@
 		}
 	}
 
+	/**
+	 * Контекст редактора
+	 */
 	class Context
 	{
 		#domRoot;
