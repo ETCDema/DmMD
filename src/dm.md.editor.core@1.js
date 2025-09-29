@@ -47,12 +47,19 @@
 				} else if (sel.atStartOf(block))
 				{
 					// Вставляем блок перед текущим
-					sel.createBlock('p', null, block, true);
+					const prev	= sel.getPrevBlock(block);
+					const li	= !prev ? ctx.tryGetListItem(block) : null;
+					const toEl	= li ? sel.createBlock('li', null, li, true) : block;
+					sel.createBlock('p', null, toEl, li ? 'in' : true);
 				} else
 				{
 					// Разбиваем (при необходимости) и вставляем после
+					const next	= sel.getNextBlock(block);
+					const li	= !next ? ctx.tryGetListItem(block) : null;
 					sel.selectBlock(block, 'toEnd');
-					sel.createBlock('p', sel.extractFragment(), block);
+					const frag	= sel.extractFragment();
+					const toEl	= li ? sel.createBlock('li', null, li, false) : block;
+					sel.createBlock('p', frag, toEl, li ? 'in' : false);
 					ctx.fixEmpty(block);
 				}
 			});
@@ -114,8 +121,34 @@
 					sel.selectBlock(prev);
 					sel.ToStart();
 				}
+			} else
+			{
+				const li		= ctx.tryGetListItem(block);
+				this.#tryMergeLI(ctx, sel, li);
 			}
 			return true;
+		}
+
+		#tryMergeLI(ctx, sel, li)
+		{
+			const prev			= sel.getPrevBlock(li);
+			const jumpTo		= sel.getFirst(li);
+			if (prev)
+			{
+				prev.append(...li.children);
+				li.remove();
+			} else
+			{
+				const list		= li.parentElement;
+				while(0<li.children.length) list.insertAdjacentElement('beforeBegin', li.children[0]);
+				li.remove();
+				if (list.children.length===0) list.remove();
+			}
+			if (jumpTo)
+			{
+				sel.selectBlock(jumpTo);
+				sel.ToStart();
+			}
 		}
 
 		#removeContent(sel, block)

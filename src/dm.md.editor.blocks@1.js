@@ -51,6 +51,11 @@
 			}
 			return true;
 		}
+
+		getState(ctx)
+		{
+			return this.#isP ? true: !ctx.tryGetListItem();
+		}
 	}
 
 	/**
@@ -98,7 +103,7 @@
 		tryExec(ctx, text)
 		{
 			const block			= ctx.block;
-			if (!ctx.isCollapsed || !block) return false;
+			if (!ctx.isCollapsed || !block || !!ctx.tryGetListItem()) return false;
 
 			const key			= (block.role==='heading' && ('H'+block.ariaLevel) || 'P')
 								+'+'+this.startMarker.exec(text)[1];

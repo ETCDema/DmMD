@@ -88,6 +88,13 @@
 			return false;
 		}
 
+		getFirst(block)
+		{
+			let first			= block.children[0];
+			while(first && first.role==='toolbar') first = first.nextElementSibling;
+			return first;
+		}
+
 		/**
 		 * Получить предыдущий блок
 		 * @param {*} block 
@@ -205,14 +212,20 @@
 		 * @param {*} tag 
 		 * @param {*} content Содержимое блока
 		 * @param {*} existBlock Точка вставки
-		 * @param {*} before перед (true) или после (false) точки вставки
+		 * @param {*} pos внутрь ('in') или перед (true) или после (false) точки вставки
 		 * @returns Созданный блок
 		 */
-		createBlock(tag, content, existBlock, before)
+		createBlock(tag, content, existBlock, pos)
 		{
 			const block			= document.createElement(tag);
-			block.appendChild(content || document.createElement('br'));
-			existBlock.insertAdjacentElement(before ? 'beforeBegin' : 'afterEnd', block);
+			if (content) 
+				block.appendChild(content);
+			else if (tag==='P' || tag==='p')
+				block.appendChild(document.createElement('br'));
+			if (pos==='in')
+				existBlock.appendChild(block);
+			else
+				existBlock.insertAdjacentElement(pos ? 'beforeBegin' : 'afterEnd', block);
 
 			const sel			= this.#sel;
 			sel.selectAllChildren(block);
@@ -235,6 +248,28 @@
 		}
 	}
 
+	class StateContext
+	{
+		#ctx;
+		#block; 
+		#inside;
+		constructor(ctx, block, inside)
+		{
+			this.#ctx			= ctx;
+			this.#block 		= block;
+			this.#inside 		= inside;
+		}
+
+		get block() 			{ return this.#block; }
+
+		get inside() 			{ return this.#inside; }
+
+		tryGetListItem()
+		{
+			return this.#ctx.tryGetListItem(this.#block);
+		}
+	}
+
 	/**
 	 * Контекст редактора
 	 */
@@ -253,6 +288,8 @@
 		#usedKeys = {};
 		#getSelectionFx;
 		#trackScheduled;
+
+		#dynjBlockTools = [];
 
 		isEmpty = _isEmpty;
 
@@ -308,8 +345,11 @@
 				this.#usedKeys[key.split('+').pop()] = true;
 			}
 			if (cmd.block)
-				this.#blockTools.lastElementChild.appendChild(_buildCmd(cmd.id, cmd.text, cmd.hotKey));
-			else if (cmd.inline)
+			{
+				const cmdEl		= _buildCmd(cmd.id, cmd.text, cmd.hotKey);
+				this.#blockTools.lastElementChild.appendChild(cmdEl);
+				if (cmd.getState) this.#dynjBlockTools.push({ cmd: cmd, el: cmdEl });
+			} else if (cmd.inline)
 				this.#inlineTools.appendChild(_buildCmd(cmd.id, cmd.text, cmd.hotKey));
 
 			if (cmd.startMarker) this.#textTrackers.push(cmd);
@@ -511,6 +551,16 @@
 			}
 		}
 
+		tryGetListItem(block)
+		{
+			while(block && block!==this.#domRoot)
+			{
+				if (block.tagName==='LI') return block;
+				block			= block.parentElement;
+			}
+			return null;
+		}
+
 		#tryGetFirstText(el)
 		{
 			while (el && el.nodeType!==3) el = el.firstChild;
@@ -528,6 +578,12 @@
 
 			if (!!block && inside)
 			{
+				const stateCtx	= new StateContext(this, block, inside);
+				this.#dynjBlockTools.forEach(bt =>
+				{
+					bt.el.style.display	= bt.cmd.getState(stateCtx) ? null : 'none';
+				});
+
 				block.insertAdjacentElement('beforebegin', this.#blockTools);
 				block.classList.add('active');
 				_ensurePosition(this.#blockTools, block);

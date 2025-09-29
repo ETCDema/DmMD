@@ -198,6 +198,14 @@ main>section
 	margin: 0;
 	padding: 0.4em 0 0.4em 0;
 }
+#result ol, ul
+{
+	padding: 0;
+}
+#result ol ol, ul ul, ol ul, ul ol
+{
+	padding-left: 2em;
+}
 #result img
 {
 	vertical-align: middle;
