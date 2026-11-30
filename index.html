@@ -2,13 +2,8 @@
 <html>
 	<head>
 		<link href="css/example.css" rel="stylesheet">
-		<!-- Подключение скриптов для разработки -->
-		<script src="src/dm.md.elements@1.js"></script>
-		<script src="src/dm.md.parser@1.js"></script>
-		<script src="src/dm.md.render.html@1.js"></script>
 
 		<!-- Подключение минифицированных скриптов -->
-		<!-- <script src="dist/dm.md@1.min.js"></script> -->
 		<script src="https://unpkg.com/showdown@2.1.0/dist/showdown.min.js"></script>
 		
 		<!-- Подключение подсветки синтаксиса -->
@@ -305,9 +300,12 @@ const renderExt = {
 			</section>
 		</main>
 		
-		<script>
-			(function()
-			{
+		<script type="module">
+				// Подключение скриптов для разработки
+				import elements from "src/dm.md.elements@1.mjs";
+				import parser   from "src/dm.md.parser@1.mjs";
+				import HTML     from "src/dm.md.render.html@1.mjs";
+
 				const _src		= document.getElementById('src');
 				const _json		= document.getElementById('json');
 				const _result	= document.getElementById('result');
@@ -362,14 +360,14 @@ const renderExt = {
 				});
 
 				// Создаем парсер markdown разметки с нужными нам элементами
-				let parse		= new DmMD.parser(DmMD.elements.$ALL);
+				let parse		= new parser(elements.$ALL);
 				let activeExt	= renderExt;
 
 				function _update()
 				{
 					const start			= performance.now();
 					const doc			= parse(_src.value);				// Из исходного текста строим DOM
-					const html			= DmMD.HTML.render(doc, activeExt);	// Генерим HTML по построенному DOMу 
+					const html			= HTML.render(doc, activeExt);	// Генерим HTML по построенному DOMу 
 					console.log('DmMD parse & render time: '+((performance.now()-start)+'ms')+', HTML length: '+html.length);
 
 					// const start2		= performance.now();
@@ -381,7 +379,7 @@ const renderExt = {
 				}
 
 				// Заполним настройки
-				_cfg.innerHTML	= Object.entries(DmMD.elements).reduce((buf, kh) =>
+				_cfg.innerHTML	= Object.entries(elements).reduce((buf, kh) =>
 				{
 					const h		= kh[1];
 					if (typeof(h)!=='function') return buf;
@@ -401,7 +399,7 @@ const renderExt = {
 				_cfg.addEventListener('change', () =>
 				{
 					const sel	= _sw.reduce((result, sw) => ((result[sw.value] = sw.checked), result), {});
-					parse		= new DmMD.parser(DmMD.elements.$ALL.filter((h) => sel[h.name]));
+					parse		= new parser(elements.$ALL.filter((h) => sel[h.name]));
 					activeExt	= {};
 					for (let n in renderExt){ if (sel[n]) activeExt[n] = renderExt[n]; }
 					_update();
@@ -424,7 +422,7 @@ const renderExt = {
 				window.bench 	= function()
 				{
 					const src	= _src.value;
-					const parse	= new DmMD.parser(DmMD.elements.$COMMON);
+					const parse	= new parser(elements.$COMMON);
 					const count	= 100;
 					let cnt		= count;
 					let htmlLen	= 0;
@@ -433,7 +431,7 @@ const renderExt = {
 					while((cnt--)>0)
 					{
 						const doc		= parse(src);
-						const html		= DmMD.HTML.render(doc);
+						const html		= HTML.render(doc);
 						htmlLen			+= html.length;
 					}
 
@@ -456,7 +454,6 @@ const renderExt = {
 				};
 
 				console.log(window.bench());
-			})();
 		</script>
 	</body>
 </html>
