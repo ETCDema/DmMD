@@ -18,7 +18,7 @@
 #result.layout
 {
 	outline: none;
-	width: 21cm;
+	max-width: 21cm;
 }
 
 article p.active, article h1.active, article h2.active, article h3.active
