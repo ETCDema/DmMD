@@ -39,9 +39,9 @@ jobs:
           mkdir -p public/css public/src
           cp index.html public/
           cp css/example.css public/css/
-          cp src/dm.md.elements@1.mjs public/src/
-          cp src/dm.md.parser@1.mjs public/src/
-          cp src/dm.md.render.html@1.mjs public/src/
+          cp src/dm.md.elements@1.mjs public/src/dm.md.elements@1.js
+          cp src/dm.md.parser@1.mjs public/src/dm.md.parser@1.js
+          cp src/dm.md.render.html@1.mjs public/src/dm.md.render.html@1.js
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
